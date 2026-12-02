@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Every repository behind Dropbear, the open 3D-printed humanoid, on one map: how they fit together, four walk-throughs, the hardware versions, the heavy files and what changed.">
+<meta property="og:title" content="Hyperspawn Repository Map">
+<meta property="og:description" content="Every repository behind Dropbear, the open 3D-printed humanoid, on one map: how they fit together, four walk-throughs, the hardware versions, the heavy files and what changed.">
+<meta property="og:image" content="https://hyperspawn.github.io/readme/map.png">
+<meta property="og:url" content="https://hyperspawn.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230d0e11%22/%3E%3Ccircle cx=%229%22 cy=%2210%22 r=%224%22 fill=%22%23d95926%22/%3E%3Ccircle cx=%2223%22 cy=%2210%22 r=%224%22 fill=%22%23199e70%22/%3E%3Ccircle cx=%229%22 cy=%2222%22 r=%224%22 fill=%22%23d55181%22/%3E%3Ccircle cx=%2223%22 cy=%2222%22 r=%224%22 fill=%22%233987e5%22/%3E%3C/svg%3E">
+<title>Hyperspawn Repository Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wght@400..800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a dark lab bench. Hero (thesis + numbers + the robot), then the map with a sticky side panel,
+   then versions (newest in front), where the heavy files live, the full changelog, licences, what is open. */
+:root {
+  --bg: #0d0e11; --panel: #14171d; --panel-2: #1a1e26; --line: #242a34; --line-2: #333b48;
+  --fg: #e9ecf1; --muted: #a3abb9; --faint: #707989; --ink-on-color: #0d0e11;
+  --accent: #387af5;
+  --d-front: #e9ecf1; --d-hardware: #d95926; --d-actuators: #d55181; --d-sim: #199e70;
+  --d-learning: #3987e5; --d-media: #c98500; --d-hf: #a3abb9; --d-spare: #707989;
+  --f-display: "Hubot Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-code: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 15px/1.55 var(--f-body); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.wrap { max-width: 1480px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(24px, 2.6vw, 34px); font-weight: 650; letter-spacing: -0.01em; }
+.lede { color: var(--muted); max-width: 68ch; margin: 10px 0 0; }
+.lede a { color: var(--fg); text-underline-offset: 3px; white-space: nowrap; }
+.stamp { display: inline-flex; align-items: center; gap: 6px; font: 600 11px/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line-2); border-radius: 3px; padding: 5px 8px; }
+.stamp::before { content: ""; width: 6px; height: 6px; background: var(--sc, var(--accent)); border-radius: 1px; }
+section { padding-block: 56px 8px; }
+.sechead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; margin-bottom: 22px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* hero */
+.hero { position: relative; border-bottom: 1px solid var(--line);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 48px 48px; background-position: -1px -1px; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 30%, color-mix(in oklab, var(--bg) 55%, transparent)); pointer-events: none; }
+.hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px; align-items: end; padding-block: 40px 0; }
+.hero h1 { font-size: clamp(34px, 4.6vw, 62px); line-height: 1.02; font-weight: 700; letter-spacing: -0.02em; margin-top: 18px; max-width: 16ch; }
+.hero .lede { font-size: 17px; margin-top: 16px; }
+.stats { display: flex; flex-wrap: wrap; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 28px 0 40px; }
+.stat { flex: 1 1 150px; background: var(--panel); padding: 14px 16px 16px; min-width: 0; }
+.sv { font: 650 30px/1.1 var(--f-display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.sl { font-weight: 600; font-size: 13px; margin-top: 4px; }
+.sn { color: var(--faint); font-size: 12px; margin-top: 2px; line-height: 1.4; overflow-wrap: anywhere; }
+.herofig { margin: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: end; }
+.herofig img { display: block; width: 100%; height: clamp(300px, 40vw, 560px); object-fit: cover; object-position: 50% 14%; border-radius: 14px 14px 0 0; border: 1px solid var(--line); border-bottom: 0; }
+.herofig figcaption { font-size: 12px; color: var(--faint); padding: 8px 2px 14px; }
+
+/* map */
+.tours { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.tourbtn { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; color: var(--fg); font: inherit; cursor: pointer; display: grid; gap: 3px; transition: border-color .15s, background .15s; }
+.tourbtn b { font: 650 15px var(--f-display); }
+.tourbtn span { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.tourbtn i { font-style: normal; color: var(--faint); font-size: 12px; }
+.tourbtn:hover { border-color: var(--line-2); background: var(--panel-2); }
+.tourbtn[aria-pressed="true"] { border-color: var(--fg); background: var(--panel-2); }
+.tourbtn b::before { content: "▸ "; color: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: 12.5px; margin: 0 0 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend svg { flex: none; }
+.mapgrid { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 18px; align-items: start; }
+.mapbox { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; padding: 6px; min-width: 0; }
+.map { display: block; width: 100%; min-width: 880px; height: auto; }
+.map .district { fill: color-mix(in oklab, var(--dc) 5%, transparent); stroke: color-mix(in oklab, var(--dc) 30%, transparent); }
+.map .dlabel { font: 650 12px var(--f-display); letter-spacing: .13em; }
+.map .dcount, .map .dsub { fill: var(--faint); font: 500 12px var(--f-body); }
+.map .edge { fill: none; stroke: var(--dc); stroke-width: 1.6; opacity: .34; transition: opacity .2s; pointer-events: none; }
+.map .edge.hub { opacity: 0; stroke-dasharray: 2 4; }
+.map .edge.hf { stroke-dasharray: 4 4; opacity: .3; }
+.map .node { cursor: pointer; transition: opacity .2s; }
+.map .node:focus { outline: none; }
+.map .pill { fill: var(--panel-2); stroke: var(--line-2); stroke-width: 1; transition: stroke .15s, fill .15s; }
+.map .node:hover .pill, .map .node:focus-visible .pill, .map .node.on .pill { stroke: var(--dc); fill: color-mix(in oklab, var(--dc) 12%, var(--panel-2)); }
+.map .node:focus-visible .pill { stroke-width: 2; }
+.map .dot { fill: var(--dc); }
+.map .st-licence .dot { fill: var(--panel-2); stroke: var(--dc); stroke-width: 2; }
+.map .st-unchanged .dot, .map .st-forked .dot { fill: none; stroke: var(--faint); stroke-width: 1.5; }
+.map .st-empty .pill { fill: transparent; stroke-dasharray: 4 3; }
+.map .st-empty .dot { fill: none; stroke: var(--faint); stroke-width: 1.5; stroke-dasharray: 2 2; }
+.map .nname { fill: var(--fg); font: 520 13.5px var(--f-display); }
+.map .st-unchanged .nname, .map .st-empty .nname, .map .st-forked .nname { fill: var(--muted); }
+.map .chip { fill: none; stroke: var(--line-2); }
+.map .chipt { font: 650 10px var(--f-body); fill: var(--muted); letter-spacing: .05em; }
+.map .chip.c-new { fill: var(--dc); stroke: none; }
+.map .chipt.c-new { fill: var(--ink-on-color); }
+.map .chip.c-v2 { stroke: var(--fg); }
+.map .chipt.c-v2 { fill: var(--fg); }
+.map .hf .disk { fill: none; stroke: var(--d-hf); stroke-width: 1.4; }
+.map .hfpre { fill: var(--faint); font: 500 11px var(--f-body); }
+.map .hf .nname { font-size: 15px; font-weight: 600; }
+.map .hfmeta { fill: var(--muted); font: 500 11.5px var(--f-body); font-variant-numeric: tabular-nums; }
+.map .ring { fill: none; stroke: var(--fg); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.map .stepbg, .map .stepno { display: none; }
+.map .stepbg { fill: var(--fg); }
+.map .stepno { fill: var(--ink-on-color); font: 700 11px var(--f-body); }
+/* focus: one repository and its neighbours */
+.map.focusing .node:not(.on):not(.nb) { opacity: .26; }
+.map.focusing .edge { opacity: .05; }
+.map.focusing .edge.on { opacity: 1; stroke-width: 2.2; }
+.map.focusing .district { opacity: .6; }
+/* tour */
+.map.touring .node:not(.intour) { opacity: .2; }
+.map.touring .edge { opacity: .04; }
+.map.touring .intour .chip, .map.touring .intour .chipt { display: none; }
+.map.touring .intour .stepbg, .map.touring .intour .stepno { display: inline; }
+.map.touring .intour:not(.passed):not(.cur) .stepbg { fill: var(--line-2); }
+.map.touring .intour:not(.passed):not(.cur) .stepno { fill: var(--muted); }
+.map .cur .pill { stroke: var(--fg); stroke-width: 2; fill: color-mix(in oklab, var(--dc) 18%, var(--panel-2)); }
+.map .cur .ring { opacity: 1; animation: pulse 1.6s ease-out infinite; }
+.map .tp { fill: none; stroke: var(--fg); stroke-width: 2.2; stroke-dasharray: 6 6; animation: dash 0.9s linear infinite; pointer-events: none; }
+.map .tp.done { stroke-dasharray: none; animation: none; opacity: .5; }
+.map .tp.later { opacity: 0; }
+@keyframes pulse { from { transform: scale(.8); opacity: .9; } to { transform: scale(2.1); opacity: 0; } }
+@keyframes dash { to { stroke-dashoffset: -24; } }
+@media (prefers-reduced-motion: reduce) { .map .cur .ring, .map .tp { animation: none; } .map .cur .ring { opacity: .8; } }
+
+/* side panel */
+.panel { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 14px); max-height: calc(100vh - 28px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; }
+.panel h3 { font-size: 22px; font-weight: 650; overflow-wrap: anywhere; }
+.panel p { margin: 8px 0 0; color: var(--muted); }
+.panel .pimg { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: #08090b; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 14px; }
+.panel .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.panel .ghlink { margin-left: auto; font-size: 13px; color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line-2); }
+.panel .ghlink:hover { color: var(--fg); }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 14px 0 4px; }
+.facts div { background: var(--panel-2); padding: 8px 10px; min-width: 0; }
+.facts b { display: block; font: 650 17px var(--f-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.facts span { font-size: 11.5px; color: var(--faint); }
+.ph { font: 650 11px var(--f-body); letter-spacing: .13em; text-transform: uppercase; color: var(--faint); margin: 18px 0 8px; }
+.links { display: grid; gap: 6px; }
+.lk { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: baseline; text-align: left; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; color: var(--fg); font: inherit; font-size: 13.5px; cursor: pointer; }
+.lk:hover { border-color: var(--line-2); }
+.lk .arrow { color: var(--faint); }
+.lk b { font-weight: 600; font-family: var(--f-display); overflow-wrap: anywhere; }
+.lk small { grid-column: 2; color: var(--faint); font-size: 12px; }
+.cm { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 13.5px; }
+.cm li { display: grid; grid-template-columns: 42px 1fr; gap: 8px; }
+.cm time { color: var(--faint); font-variant-numeric: tabular-nums; }
+.areas { display: grid; gap: 6px; margin-top: 12px; }
+.area { display: grid; grid-template-columns: 12px 1fr auto; gap: 4px 10px; align-items: baseline; text-align: left; width: 100%; background: none; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; color: var(--fg); font: inherit; cursor: pointer; }
+.area:hover { background: var(--panel-2); }
+.area i { width: 10px; height: 10px; border-radius: 50%; background: var(--dc); align-self: center; }
+.area b { font: 620 14.5px var(--f-display); }
+.area em { font-style: normal; color: var(--faint); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.area small { grid-column: 2 / 4; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.back { background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; padding: 0; margin-bottom: 12px; }
+.back:hover { color: var(--fg); }
+.tourhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.prog { display: flex; gap: 4px; margin-bottom: 14px; }
+.prog span { flex: 1; height: 3px; border-radius: 2px; background: var(--line-2); }
+.prog span.on { background: var(--fg); }
+.tourtext { color: var(--fg) !important; font-size: 15.5px; line-height: 1.6; }
+.tournav { display: flex; gap: 8px; margin-top: 16px; }
+.btn { background: var(--panel-2); border: 1px solid var(--line-2); color: var(--fg); border-radius: 8px; padding: 8px 14px; font: 600 13.5px var(--f-body); cursor: pointer; }
+.btn:hover { border-color: var(--fg); }
+.btn.primary { background: var(--fg); color: var(--ink-on-color); border-color: var(--fg); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn.ghost { margin-left: auto; background: none; border-color: transparent; color: var(--muted); }
+
+/* versions */
+.vers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.ver { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.ver.current { border-color: color-mix(in oklab, var(--accent) 60%, var(--line)); }
+.vimg { aspect-ratio: 5 / 4; background: #08090b; border-bottom: 1px solid var(--line); }
+.vimg img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.vbody { padding: 16px 18px 18px; }
+.vhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.vname { font: 700 30px/1 var(--f-display); }
+.ver.current .vname { color: var(--accent); }
+.vwhat { margin: 6px 0 12px; font: 600 15px var(--f-display); color: var(--muted); }
+.ver dl { margin: 0; display: grid; gap: 0; }
+.vr { display: grid; grid-template-columns: 70px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.vr dt { color: var(--faint); }
+.vr dd { margin: 0; }
+.tagline { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--muted); font-size: 13.5px; }
+.tagchip { font-size: 12.5px; text-decoration: none; border: 1px solid var(--line-2); border-radius: 5px; padding: 3px 8px; color: var(--fg); }
+.tagchip:hover { border-color: var(--fg); }
+
+/* storage */
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-bottom: 26px; }
+.fstep { position: relative; background: var(--panel); border: 1px solid var(--line); padding: 14px 16px; min-width: 0; }
+.fstep:first-child { border-radius: 12px 0 0 12px; }
+.fstep:last-child { border-radius: 0 12px 12px 0; }
+.fstep + .fstep { border-left: 0; }
+.fstep + .fstep::before { content: ""; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; transform: translateY(-50%) rotate(45deg); background: var(--panel); border-top: 1px solid var(--line-2); border-right: 1px solid var(--line-2); }
+.fstep code { font: 600 13px var(--f-code); color: var(--fg); overflow-wrap: anywhere; }
+.fstep p { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.hfchart { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 18px; }
+.hfrow { display: grid; grid-template-columns: minmax(160px, 260px) minmax(0, 1fr) 96px; gap: 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); text-decoration: none; color: var(--fg); }
+.hfrow:first-child { border-top: 0; }
+.hfname { font: 620 15px var(--f-display); display: grid; min-width: 0; }
+.hfname small, .hfval small { font: 400 12px var(--f-body); color: var(--faint); }
+.hfbar { height: 12px; background: transparent; position: relative; }
+.hfbar::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--line); }
+.hfbar span { position: relative; display: block; height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.hfrow:hover .hfbar span { background: color-mix(in oklab, var(--accent) 75%, white); }
+.hfval { text-align: right; font: 620 15px var(--f-display); font-variant-numeric: tabular-nums; display: grid; }
+.tip { position: fixed; z-index: 30; pointer-events: none; background: var(--fg); color: var(--ink-on-color); font-size: 12.5px; padding: 6px 9px; border-radius: 6px; max-width: 300px; }
+
+/* changelog */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+.fchip { display: inline-flex; align-items: center; gap: 7px; background: var(--panel); border: 1px solid var(--line-2); color: var(--fg); border-radius: 999px; padding: 6px 12px; font: 500 13px var(--f-body); cursor: pointer; }
+.fchip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dc, var(--fg)); }
+.fchip[aria-pressed="true"] { background: var(--fg); color: var(--ink-on-color); border-color: var(--fg); }
+.check { display: inline-flex; gap: 8px; align-items: center; margin-left: auto; color: var(--muted); font-size: 13px; cursor: pointer; }
+.logs { columns: 2 460px; column-gap: 16px; }
+.logrepo { break-inside: avoid; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 8px; margin-bottom: 16px; }
+.loghead { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 2px 4px 6px; }
+.ldot { width: 9px; height: 9px; border-radius: 50%; background: var(--dc); flex: none; }
+.lname { font: 650 15.5px var(--f-display); overflow-wrap: anywhere; }
+.loghead:hover .lname { text-decoration: underline; text-underline-offset: 3px; }
+.lstat { font: 600 10.5px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line-2); padding: 3px 6px; border-radius: 4px; white-space: nowrap; }
+.lstat.st-new { color: var(--ink-on-color); background: var(--dc); border-color: var(--dc); }
+.lcount { margin-left: auto; color: var(--faint); font-variant-numeric: tabular-nums; font-size: 13px; }
+.logrepo ol { list-style: none; margin: 0; padding: 0; display: grid; }
+.logrepo li a { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; padding: 6px 4px; border-top: 1px solid var(--line); color: var(--fg); text-decoration: none; font-size: 13.5px; line-height: 1.45; }
+.logrepo li a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.logrepo time { color: var(--faint); font-variant-numeric: tabular-nums; }
+.logrepo code { color: var(--faint); font: 12px var(--f-code); }
+.empty { color: var(--muted); padding: 20px 0; }
+
+/* licences + open */
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; min-width: 0; }
+.card h3 { font-size: 19px; font-weight: 650; }
+.card p, .card li { color: var(--muted); font-size: 14px; }
+.card p { margin: 8px 0 0; }
+.card .big { font: 650 17px var(--f-display); color: var(--fg); margin-top: 10px; }
+.open { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.open .card { padding: 16px 18px; }
+.open .card h3 { font-size: 16.5px; }
+.note { color: var(--muted); font-size: 14px; margin-top: 18px; max-width: 80ch; }
+footer { border-top: 1px solid var(--line); margin-top: 56px; padding-block: 22px 40px; color: var(--faint); font-size: 13px; }
+
+@media (max-width: 1100px) {
+  .mapgrid { grid-template-columns: minmax(0, 1fr); }
+  .panel { position: static; max-height: none; }
+}
+@media (max-width: 860px) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); }
+  .herofig img { height: 300px; border-radius: 14px; border-bottom: 1px solid var(--line); }
+  .stats { margin-bottom: 0; }
+  .vers { grid-template-columns: minmax(0, 1fr); }
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .fstep, .fstep:first-child, .fstep:last-child { border-radius: 0; border-left: 1px solid var(--line); }
+  .fstep:first-child { border-radius: 12px 12px 0 0; }
+  .fstep:last-child { border-radius: 0 0 12px 12px; }
+  .fstep + .fstep { border-top: 0; }
+  .fstep + .fstep::before { left: 50%; top: -7px; transform: translateX(-50%) rotate(135deg); }
+  .hfrow { grid-template-columns: minmax(0, 1fr) 84px; gap: 6px 12px; }
+  .hfbar { grid-column: 1 / -1; grid-row: 2; }
+  .check { margin-left: 0; }
+}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="stamp">Hyperspawn · the org on 2 Dec 2026</span>
+      <h1>Every Dropbear repository, on one map</h1>
+      <p class="lede">Hyperspawn builds Dropbear, an open, 3D-printed, full-size humanoid. The work is split across many small repositories, each doing one job, with the heavy files on Hugging Face. This page shows how they fit together, the three hardware versions, where the heavy files live, and everything pushed since the public release work began on 28 November. <a href="https://github.com/Hyperspawn/Dropbear">Dropbear on GitHub →</a></p>
+      <div class="stats"><div class="stat"><div class="sv">41</div><div class="sl">public repositories</div><div class="sn">every one of them is on the map below</div></div><div class="stat"><div class="sv">58</div><div class="sl">commits pushed</div><div class="sn">to 34 repositories, 28 Nov to 30 Nov 2026</div></div><div class="stat"><div class="sv">7</div><div class="sl">new repositories</div><div class="sn">dropbear_actuators, dropbear_blender, dropbear_crane, dropbear_cad, dropbear_carapace, dropbear_motions, hyperspawn.github.io</div></div><div class="stat"><div class="sv">16.2 GB</div><div class="sl">on Hugging Face</div><div class="sn">1,953 files in 6 repositories</div></div><div class="stat"><div class="sv">10</div><div class="sl">repositories tagged v2</div><div class="sn">one hardware version, everywhere</div></div></div>
+    </div>
+    <figure class="herofig">
+      <img src="img/hero.jpg" alt="Dropbear v2 in the Mk.16 APEX body panels, rendered">
+      <figcaption>Render: Dropbear v2 in the Mk.16 APEX panels. The robot in the lab today is v1.1.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main>
+<section id="map" class="wrap">
+  <div class="sechead">
+    <div>
+      <h2>How it fits together</h2>
+      <p class="lede">Six areas, with the heavy-file store underneath. A line means one repository makes something another one uses. Hover a repository to see its links, click it for details, or take one of the walk-throughs.</p>
+    </div>
+  </div>
+  <div class="tours" role="group" aria-label="Walk-throughs"><button class="tourbtn" type="button" data-tour="build"><b>Build it</b><span>From choosing motors to a step-by-step build guide.</span><i>7 stops</i></button><button class="tourbtn" type="button" data-tour="sim"><b>Simulate and train it</b><span>From the CAD to a walking policy, and what a sim result proves.</span><i>8 stops</i></button><button class="tourbtn" type="button" data-tour="motors"><b>The motors</b><span>From the box to a measured motor model.</span><i>4 stops</i></button><button class="tourbtn" type="button" data-tour="look"><b>See it and film it</b><span>Body panels, the 3D model, the press kit and the lab.</span><i>5 stops</i></button></div>
+  <div class="legend" aria-label="Legend">
+    <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--fg)"/></svg>work pushed</span>
+    <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="none" stroke="var(--fg)" stroke-width="2"/></svg>licence update only</span>
+    <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="var(--faint)" stroke-width="1.5"/></svg>unchanged, or forked in</span>
+    <span><svg width="34" height="16" aria-hidden="true"><rect x="0.5" y="0.5" width="33" height="15" rx="4" fill="var(--fg)"/><text x="17" y="11.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink-on-color)" font-family="Inter, sans-serif">NEW</text></svg>created in this release</span>
+    <span><svg width="24" height="16" aria-hidden="true"><rect x="0.5" y="0.5" width="23" height="15" rx="4" fill="none" stroke="var(--fg)"/><text x="12" y="11.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--fg)" font-family="Inter, sans-serif">v2</text></svg>tagged at hardware v2</span>
+    <span><svg width="26" height="10" aria-hidden="true"><path d="M1 5 H25" stroke="var(--muted)" stroke-width="1.6"/></svg>feeds</span>
+    <span><svg width="26" height="10" aria-hidden="true"><path d="M1 5 H25" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="4 4"/></svg>heavy files on Hugging Face</span>
+  </div>
+  <div class="mapgrid">
+    <div class="mapbox">
+<svg class="map" viewBox="0 0 1176 776" role="group" aria-label="Map of the Hyperspawn repositories">
+<g class="districts">
+<rect class="district" x="8" y="14" width="1118" height="80" rx="12" style="--dc:var(--d-front)"/>
+<text class="dlabel" x="22" y="38" style="fill:var(--d-front)">DROPBEAR · START HERE</text>
+<rect class="district" x="8" y="118" width="266" height="170" rx="12" style="--dc:var(--d-actuators)"/>
+<text class="dlabel" x="22" y="143" style="fill:var(--d-actuators)">ACTUATORS</text>
+<text class="dcount" x="260" y="143" text-anchor="end">3</text>
+<rect class="district" x="8" y="310" width="266" height="170" rx="12" style="--dc:var(--d-media)"/>
+<text class="dlabel" x="22" y="335" style="fill:var(--d-media)">MEDIA AND LAB</text>
+<text class="dcount" x="260" y="335" text-anchor="end">3</text>
+<rect class="district" x="8" y="502" width="266" height="170" rx="12" style="--dc:var(--d-spare)" stroke-dasharray="4 4"/>
+<text class="dlabel" x="22" y="527" style="fill:var(--d-spare)">EMPTY PLACEHOLDERS</text>
+<text class="dcount" x="260" y="527" text-anchor="end">3</text>
+<rect class="district" x="292" y="118" width="266" height="422" rx="12" style="--dc:var(--d-hardware)"/>
+<text class="dlabel" x="306" y="143" style="fill:var(--d-hardware)">HARDWARE</text>
+<text class="dcount" x="544" y="143" text-anchor="end">9</text>
+<rect class="district" x="576" y="118" width="266" height="464" rx="12" style="--dc:var(--d-sim)"/>
+<text class="dlabel" x="590" y="143" style="fill:var(--d-sim)">SIMULATION</text>
+<text class="dcount" x="828" y="143" text-anchor="end">10</text>
+<rect class="district" x="860" y="118" width="266" height="422" rx="12" style="--dc:var(--d-learning)"/>
+<text class="dlabel" x="874" y="143" style="fill:var(--d-learning)">LEARNING AND CONTROL</text>
+<text class="dcount" x="1112" y="143" text-anchor="end">9</text>
+<rect class="district shelf" x="292" y="626" width="834" height="142" rx="12" style="--dc:var(--d-hf)"/>
+<text class="dlabel" x="306" y="650" style="fill:var(--d-hf)">HUGGING FACE</text>
+<text class="dcount" x="1112" y="650" text-anchor="end">the heavy files · 16.2 GB</text>
+</g><g class="edges">
+<path class="edge feeds" data-a="dropbear_actuators" data-b="dropbear_cad" style="--dc:var(--d-actuators)" d="M266.0,217.0 C292.0,217.0 274.0,217.0 300.0,217.0"><title>dropbear_actuators → dropbear_cad: the motor for each joint</title></path>
+<path class="edge feeds" data-a="dropbear_actuators" data-b="dropbear_bom" style="--dc:var(--d-actuators)" d="M266.0,217.0 C292.0,217.0 274.0,301.0 300.0,301.0"><title>dropbear_actuators → dropbear_bom: the motors to buy</title></path>
+<path class="edge feeds" data-a="dropbear_cad" data-b="dropbear_hardware" style="--dc:var(--d-hardware)" d="M550.0,217.0 C569.0,217.0 569.0,175.0 550.0,175.0"><title>dropbear_cad → dropbear_hardware: the v2 assembly</title></path>
+<path class="edge feeds" data-a="dropbear_cad" data-b="dropbear_printables" style="--dc:var(--d-hardware)" d="M550.0,217.0 C569.0,217.0 569.0,259.0 550.0,259.0"><title>dropbear_cad → dropbear_printables: the parts v2 changed</title></path>
+<path class="edge feeds" data-a="dropbear_cad" data-b="dropbear_docs" style="--dc:var(--d-hardware)" d="M524.0,84.0 V91.0 Q524.0,98.0 531.0,98.0 H554.0 Q561.0,98.0 561.0,105.0 V210.0 Q561.0,217.0 554.0,217.0 H550.0"><title>dropbear_cad → dropbear_docs: the build guide, generated</title></path>
+<path class="edge feeds" data-a="dropbear_hardware" data-b="dropbear_carapace" style="--dc:var(--d-hardware)" d="M550.0,175.0 C580.0,175.0 580.0,427.0 550.0,427.0"><title>dropbear_hardware → dropbear_carapace: the frame the panels sit on</title></path>
+<path class="edge feeds" data-a="dropbear_hardware" data-b="dropbear_mjcf" style="--dc:var(--d-hardware)" d="M550.0,175.0 C576.0,175.0 558.0,217.0 584.0,217.0"><title>dropbear_hardware → dropbear_mjcf: the robot model, per version</title></path>
+<path class="edge feeds" data-a="dropbear_hardware" data-b="dropbear_urdf" style="--dc:var(--d-hardware)" d="M550.0,175.0 C576.0,175.0 558.0,259.0 584.0,259.0"><title>dropbear_hardware → dropbear_urdf: the robot model, per version</title></path>
+<path class="edge feeds" data-a="dropbear_electronics" data-b="dropbear_firmware" style="--dc:var(--d-hardware)" d="M550.0,343.0 C569.0,343.0 569.0,385.0 550.0,385.0"><title>dropbear_electronics → dropbear_firmware: the CAN buses and motor IDs</title></path>
+<path class="edge feeds" data-a="myactuator-can" data-b="dropbear_firmware" style="--dc:var(--d-actuators)" d="M266.0,175.0 C292.0,175.0 274.0,385.0 300.0,385.0"><title>myactuator-can → dropbear_firmware: the motor protocol</title></path>
+<path class="edge feeds" data-a="actuator-testbench" data-b="dropbear_sim2real" style="--dc:var(--d-actuators)" d="M266.0,259.0 C567.0,259.0 567.0,301.0 868.0,301.0"><title>actuator-testbench → dropbear_sim2real: measured motor models</title></path>
+<path class="edge feeds" data-a="dropbear_urdf" data-b="dropbear_rviz" style="--dc:var(--d-sim)" d="M834.0,259.0 C853.0,259.0 853.0,301.0 834.0,301.0"><title>dropbear_urdf → dropbear_rviz: the URDF</title></path>
+<path class="edge feeds" data-a="dropbear_urdf" data-b="dropbear_gazebo" style="--dc:var(--d-sim)" d="M834.0,259.0 C858.0,259.0 858.0,343.0 834.0,343.0"><title>dropbear_urdf → dropbear_gazebo: the URDF</title></path>
+<path class="edge feeds" data-a="dropbear_urdf" data-b="dropbear_ros" style="--dc:var(--d-sim)" d="M834.0,259.0 C863.0,259.0 863.0,385.0 834.0,385.0"><title>dropbear_urdf → dropbear_ros: the URDF</title></path>
+<path class="edge feeds" data-a="dropbear_motions" data-b="dropbear-wbc" style="--dc:var(--d-learning)" d="M1118.0,217.0 C1137.0,217.0 1137.0,175.0 1118.0,175.0"><title>dropbear_motions → dropbear-wbc: reference motions</title></path>
+<path class="edge feeds" data-a="dropbear-wbc" data-b="dropbear_testing" style="--dc:var(--d-learning)" d="M1118.0,175.0 C1142.0,175.0 1142.0,259.0 1118.0,259.0"><title>dropbear-wbc → dropbear_testing: the engine the benchmarks run on</title></path>
+<path class="edge feeds" data-a="dropbear-wbc" data-b="llm-control" style="--dc:var(--d-learning)" d="M1118.0,175.0 C1148.0,175.0 1148.0,343.0 1118.0,343.0"><title>dropbear-wbc → llm-control: the tracking policy</title></path>
+<path class="edge feeds" data-a="dropbear-wbc" data-b="dropbear_sim2real" style="--dc:var(--d-learning)" d="M1118.0,175.0 C1147.0,175.0 1147.0,301.0 1118.0,301.0"><title>dropbear-wbc → dropbear_sim2real: the twin it documents</title></path>
+<path class="edge feeds" data-a="dropbear_carapace" data-b="dropbear_blender" style="--dc:var(--d-hardware)" d="M300.0,427.0 C274.0,427.0 292.0,409.0 266.0,409.0"><title>dropbear_carapace → dropbear_blender: scenes to render</title></path>
+<path class="edge feeds" data-a="dropbear_carapace" data-b="dropbear_media" style="--dc:var(--d-hardware)" d="M300.0,427.0 C274.0,427.0 292.0,367.0 266.0,367.0"><title>dropbear_carapace → dropbear_media: renders</title></path>
+<path class="edge feeds" data-a="dropbear_blender" data-b="dropbear_media" style="--dc:var(--d-media)" d="M266.0,409.0 C285.0,409.0 285.0,367.0 266.0,367.0"><title>dropbear_blender → dropbear_media: renders and clips</title></path>
+<path class="edge hub" data-a="Dropbear" data-b="dropbear_hardware" style="--dc:var(--d-front)" d="M709.0,84.0 C709.0,144.0 500.0,175.0 550.0,175.0"><title>Dropbear → dropbear_hardware: clones it with dropbear.repos</title></path>
+<path class="edge hub" data-a="Dropbear" data-b="myactuator-can" style="--dc:var(--d-front)" d="M709.0,84.0 C709.0,144.0 216.0,175.0 266.0,175.0"><title>Dropbear → myactuator-can: clones it with dropbear.repos</title></path>
+<path class="edge hub" data-a="Dropbear" data-b="dropbear_sim" style="--dc:var(--d-front)" d="M808.0,84.0 V91.0 Q808.0,98.0 815.0,98.0 H838.0 Q845.0,98.0 845.0,105.0 V168.0 Q845.0,175.0 838.0,175.0 H834.0"><title>Dropbear → dropbear_sim: clones it with dropbear.repos</title></path>
+<path class="edge hub" data-a="Dropbear" data-b="dropbear-wbc" style="--dc:var(--d-front)" d="M709.0,84.0 C709.0,144.0 918.0,175.0 868.0,175.0"><title>Dropbear → dropbear-wbc: clones it with dropbear.repos</title></path>
+<path class="edge hub" data-a="Dropbear" data-b="dropbear_media" style="--dc:var(--d-front)" d="M709.0,84.0 C709.0,144.0 216.0,367.0 266.0,367.0"><title>Dropbear → dropbear_media: clones it with dropbear.repos</title></path>
+<path class="edge hub" data-a="dropbear_sim" data-b="dropbear_mjcf" style="--dc:var(--d-sim)" d="M834.0,175.0 C853.0,175.0 853.0,217.0 834.0,217.0"><title>dropbear_sim → dropbear_mjcf: submodule</title></path>
+<path class="edge hub" data-a="dropbear_sim" data-b="dropbear_urdf" style="--dc:var(--d-sim)" d="M834.0,175.0 C858.0,175.0 858.0,259.0 834.0,259.0"><title>dropbear_sim → dropbear_urdf: submodule</title></path>
+<path class="edge hub" data-a="dropbear_sim" data-b="dropbear_rviz" style="--dc:var(--d-sim)" d="M834.0,175.0 C863.0,175.0 863.0,301.0 834.0,301.0"><title>dropbear_sim → dropbear_rviz: submodule</title></path>
+<path class="edge hub" data-a="dropbear_sim" data-b="dropbear_gazebo" style="--dc:var(--d-sim)" d="M834.0,175.0 C864.0,175.0 864.0,343.0 834.0,343.0"><title>dropbear_sim → dropbear_gazebo: submodule</title></path>
+<path class="edge hub" data-a="dropbear_sim" data-b="dropbear_ros" style="--dc:var(--d-sim)" d="M834.0,175.0 C864.0,175.0 864.0,385.0 834.0,385.0"><title>dropbear_sim → dropbear_ros: submodule</title></path>
+<path class="edge hub" data-a="dropbear_sim" data-b="hyperspawn_isaacstack" style="--dc:var(--d-sim)" d="M834.0,175.0 C864.0,175.0 864.0,427.0 834.0,427.0"><title>dropbear_sim → hyperspawn_isaacstack: submodule</title></path>
+<path class="edge hf" data-a="dropbear_hardware" data-b="Hyperspawn/dropbear-cad" style="--dc:var(--d-hf)" d="M550.0,175.0 H559.0 Q567.0,175.0 567.0,183.0 V656.0 Q567.0,664.0 559.0,664.0 H371.2 Q363.2,664.0 363.2,672.0 V676.0"><title>dropbear_hardware → dropbear-cad: fetch_data.py</title></path>
+<path class="edge hf" data-a="dropbear_rl" data-b="Hyperspawn/dropbear-cad" style="--dc:var(--d-hf)" d="M834.0,511.0 H843.0 Q851.0,511.0 851.0,519.0 V656.0 Q851.0,664.0 843.0,664.0 H371.2 Q363.2,664.0 363.2,672.0 V676.0"><title>dropbear_rl → dropbear-cad: the newer Isaac USD</title></path>
+<path class="edge hf" data-a="dropbear_cad" data-b="Hyperspawn/dropbear-cad-data" style="--dc:var(--d-hf)" d="M550.0,217.0 H559.0 Q567.0,217.0 567.0,225.0 V656.0 Q567.0,664.0 559.0,664.0 H509.5 Q501.5,664.0 501.5,672.0 V676.0"><title>dropbear_cad → dropbear-cad-data: fetch_data.py</title></path>
+<path class="edge hf" data-a="dropbear_carapace" data-b="Hyperspawn/dropbear-carapace-data" style="--dc:var(--d-hf)" d="M550.0,427.0 H559.0 Q567.0,427.0 567.0,435.0 V656.0 Q567.0,664.0 575.0,664.0 H631.8 Q639.8,664.0 639.8,672.0 V676.0"><title>dropbear_carapace → dropbear-carapace-data: fetch_data.py</title></path>
+<path class="edge hf" data-a="dropbear_blender" data-b="Hyperspawn/dropbear-3d" style="--dc:var(--d-hf)" d="M266.0,409.0 H275.0 Q283.0,409.0 283.0,417.0 V656.0 Q283.0,664.0 291.0,664.0 H770.2 Q778.2,664.0 778.2,672.0 V676.0"><title>dropbear_blender → dropbear-3d: fetch_data.py</title></path>
+<path class="edge hf" data-a="dropbear_motions" data-b="Hyperspawn/dropbear-motions" style="--dc:var(--d-hf)" d="M1118.0,217.0 H1132.0 Q1140.0,217.0 1140.0,225.0 V656.0 Q1140.0,664.0 1132.0,664.0 H924.5 Q916.5,664.0 916.5,672.0 V676.0"><title>dropbear_motions → dropbear-motions: fetch_data.py</title></path>
+<path class="edge hf" data-a="dropbear-wbc" data-b="Hyperspawn/dropbear-wbc" style="--dc:var(--d-hf)" d="M1118.0,175.0 H1132.0 Q1140.0,175.0 1140.0,183.0 V656.0 Q1140.0,664.0 1132.0,664.0 H1062.8 Q1054.8,664.0 1054.8,672.0 V676.0"><title>dropbear-wbc → dropbear-wbc: the assets manifest</title></path>
+</g><g class="tourpaths"></g><g class="nodes">
+<g class="node st-work" data-id="myactuator-can" tabindex="0" role="button" aria-label="myactuator-can, Actuators" style="--dc:var(--d-actuators)">
+<rect class="pill" x="16" y="158" width="250" height="34" rx="8"/>
+<circle class="dot" cx="32" cy="175.0" r="5"/>
+<text class="nname" x="46" y="179.6">myactuator-can</text>
+<circle class="ring" cx="32" cy="175.0" r="10"/>
+<circle class="stepbg" cx="249" cy="175.0" r="10"/>
+<text class="stepno" x="249" y="179.0" text-anchor="middle"></text>
+</g>
+<g class="node st-new" data-id="dropbear_actuators" tabindex="0" role="button" aria-label="dropbear_actuators, Actuators" style="--dc:var(--d-actuators)">
+<rect class="pill" x="16" y="200" width="250" height="34" rx="8"/>
+<circle class="dot" cx="32" cy="217.0" r="5"/>
+<text class="nname" x="46" y="221.6">dropbear_actuators</text>
+<rect class="chip c-v2" x="234.8" y="208.0" width="23.2" height="18" rx="4"/>
+<text class="chipt c-v2" x="246.4" y="220.6" text-anchor="middle">v2</text>
+<rect class="chip c-new" x="202.0" y="208.0" width="28.8" height="18" rx="4"/>
+<text class="chipt c-new" x="216.4" y="220.6" text-anchor="middle">NEW</text>
+<circle class="ring" cx="32" cy="217.0" r="10"/>
+<circle class="stepbg" cx="249" cy="217.0" r="10"/>
+<text class="stepno" x="249" y="221.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="actuator-testbench" tabindex="0" role="button" aria-label="actuator-testbench, Actuators" style="--dc:var(--d-actuators)">
+<rect class="pill" x="16" y="242" width="250" height="34" rx="8"/>
+<circle class="dot" cx="32" cy="259.0" r="5"/>
+<text class="nname" x="46" y="263.6">actuator-testbench</text>
+<circle class="ring" cx="32" cy="259.0" r="10"/>
+<circle class="stepbg" cx="249" cy="259.0" r="10"/>
+<text class="stepno" x="249" y="263.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="dropbear_media" tabindex="0" role="button" aria-label="dropbear_media, Media and lab" style="--dc:var(--d-media)">
+<rect class="pill" x="16" y="350" width="250" height="34" rx="8"/>
+<circle class="dot" cx="32" cy="367.0" r="5"/>
+<text class="nname" x="46" y="371.6">dropbear_media</text>
+<circle class="ring" cx="32" cy="367.0" r="10"/>
+<circle class="stepbg" cx="249" cy="367.0" r="10"/>
+<text class="stepno" x="249" y="371.0" text-anchor="middle"></text>
+</g>
+<g class="node st-new" data-id="dropbear_blender" tabindex="0" role="button" aria-label="dropbear_blender, Media and lab" style="--dc:var(--d-media)">
+<rect class="pill" x="16" y="392" width="250" height="34" rx="8"/>
+<circle class="dot" cx="32" cy="409.0" r="5"/>
+<text class="nname" x="46" y="413.6">dropbear_blender</text>
+<rect class="chip c-new" x="229.2" y="400.0" width="28.8" height="18" rx="4"/>
+<text class="chipt c-new" x="243.6" y="412.6" text-anchor="middle">NEW</text>
+<circle class="ring" cx="32" cy="409.0" r="10"/>
+<circle class="stepbg" cx="249" cy="409.0" r="10"/>
+<text class="stepno" x="249" y="413.0" text-anchor="middle"></text>
+</g>
+<g class="node st-new" data-id="dropbear_crane" tabindex="0" role="button" aria-label="dropbear_crane, Media and lab" style="--dc:var(--d-media)">
+<rect class="pill" x="16" y="434" width="250" height="34" rx="8"/>
+<circle class="dot" cx="32" cy="451.0" r="5"/>
+<text class="nname" x="46" y="455.6">dropbear_crane</text>
+<rect class="chip c-new" x="229.2" y="442.0" width="28.8" height="18" rx="4"/>
+<text class="chipt c-new" x="243.6" y="454.6" text-anchor="middle">NEW</text>
+<circle class="ring" cx="32" cy="451.0" r="10"/>
+<circle class="stepbg" cx="249" cy="451.0" r="10"/>
+<text class="stepno" x="249" y="455.0" text-anchor="middle"></text>
+</g>
+<g class="node st-empty" data-id="dropbear_brain" tabindex="0" role="button" aria-label="dropbear_brain, Empty placeholders" style="--dc:var(--d-spare)">
+<rect class="pill" x="16" y="542" width="250" height="34" rx="8"/>
+<circle class="dot" cx="32" cy="559.0" r="5"/>
+<text class="nname" x="46" y="563.6">dropbear_brain</text>
+<circle class="ring" cx="32" cy="559.0" r="10"/>
+<circle class="stepbg" cx="249" cy="559.0" r="10"/>
+<text class="stepno" x="249" y="563.0" text-anchor="middle"></text>
+</g>
+<g class="node st-empty" data-id="opencycloid-hs" tabindex="0" role="button" aria-label="opencycloid-hs, Empty placeholders" style="--dc:var(--d-spare)">
+<rect class="pill" x="16" y="584" width="250" height="34" rx="8"/>
+<circle class="dot" cx="32" cy="601.0" r="5"/>
+<text class="nname" x="46" y="605.6">opencycloid-hs</text>
+<circle class="ring" cx="32" cy="601.0" r="10"/>
+<circle class="stepbg" cx="249" cy="601.0" r="10"/>
+<text class="stepno" x="249" y="605.0" text-anchor="middle"></text>
+</g>
+<g class="node st-empty" data-id="openqdd-hs" tabindex="0" role="button" aria-label="openqdd-hs, Empty placeholders" style="--dc:var(--d-spare)">
+<rect class="pill" x="16" y="626" width="250" height="34" rx="8"/>
+<circle class="dot" cx="32" cy="643.0" r="5"/>
+<text class="nname" x="46" y="647.6">openqdd-hs</text>
+<circle class="ring" cx="32" cy="643.0" r="10"/>
+<circle class="stepbg" cx="249" cy="643.0" r="10"/>
+<text class="stepno" x="249" y="647.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="dropbear_hardware" tabindex="0" role="button" aria-label="dropbear_hardware, Hardware" style="--dc:var(--d-hardware)">
+<rect class="pill" x="300" y="158" width="250" height="34" rx="8"/>
+<circle class="dot" cx="316" cy="175.0" r="5"/>
+<text class="nname" x="330" y="179.6">dropbear_hardware</text>
+<rect class="chip c-v2" x="518.8" y="166.0" width="23.2" height="18" rx="4"/>
+<text class="chipt c-v2" x="530.4" y="178.6" text-anchor="middle">v2</text>
+<circle class="ring" cx="316" cy="175.0" r="10"/>
+<circle class="stepbg" cx="533" cy="175.0" r="10"/>
+<text class="stepno" x="533" y="179.0" text-anchor="middle"></text>
+</g>
+<g class="node st-new" data-id="dropbear_cad" tabindex="0" role="button" aria-label="dropbear_cad, Hardware" style="--dc:var(--d-hardware)">
+<rect class="pill" x="300" y="200" width="250" height="34" rx="8"/>
+<circle class="dot" cx="316" cy="217.0" r="5"/>
+<text class="nname" x="330" y="221.6">dropbear_cad</text>
+<rect class="chip c-v2" x="518.8" y="208.0" width="23.2" height="18" rx="4"/>
+<text class="chipt c-v2" x="530.4" y="220.6" text-anchor="middle">v2</text>
+<rect class="chip c-new" x="486.0" y="208.0" width="28.8" height="18" rx="4"/>
+<text class="chipt c-new" x="500.4" y="220.6" text-anchor="middle">NEW</text>
+<circle class="ring" cx="316" cy="217.0" r="10"/>
+<circle class="stepbg" cx="533" cy="217.0" r="10"/>
+<text class="stepno" x="533" y="221.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="dropbear_printables" tabindex="0" role="button" aria-label="dropbear_printables, Hardware" style="--dc:var(--d-hardware)">
+<rect class="pill" x="300" y="242" width="250" height="34" rx="8"/>
+<circle class="dot" cx="316" cy="259.0" r="5"/>
+<text class="nname" x="330" y="263.6">dropbear_printables</text>
+<rect class="chip c-v2" x="518.8" y="250.0" width="23.2" height="18" rx="4"/>
+<text class="chipt c-v2" x="530.4" y="262.6" text-anchor="middle">v2</text>
+<circle class="ring" cx="316" cy="259.0" r="10"/>
+<circle class="stepbg" cx="533" cy="259.0" r="10"/>
+<text class="stepno" x="533" y="263.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="dropbear_bom" tabindex="0" role="button" aria-label="dropbear_bom, Hardware" style="--dc:var(--d-hardware)">
+<rect class="pill" x="300" y="284" width="250" height="34" rx="8"/>
+<circle class="dot" cx="316" cy="301.0" r="5"/>
+<text class="nname" x="330" y="305.6">dropbear_bom</text>
+<rect class="chip c-v2" x="518.8" y="292.0" width="23.2" height="18" rx="4"/>
+<text class="chipt c-v2" x="530.4" y="304.6" text-anchor="middle">v2</text>
+<circle class="ring" cx="316" cy="301.0" r="10"/>
+<circle class="stepbg" cx="533" cy="301.0" r="10"/>
+<text class="stepno" x="533" y="305.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="dropbear_electronics" tabindex="0" role="button" aria-label="dropbear_electronics, Hardware" style="--dc:var(--d-hardware)">
+<rect class="pill" x="300" y="326" width="250" height="34" rx="8"/>
+<circle class="dot" cx="316" cy="343.0" r="5"/>
+<text class="nname" x="330" y="347.6">dropbear_electronics</text>
+<rect class="chip c-v2" x="518.8" y="334.0" width="23.2" height="18" rx="4"/>
+<text class="chipt c-v2" x="530.4" y="346.6" text-anchor="middle">v2</text>
+<circle class="ring" cx="316" cy="343.0" r="10"/>
+<circle class="stepbg" cx="533" cy="343.0" r="10"/>
+<text class="stepno" x="533" y="347.0" text-anchor="middle"></text>
+</g>
+<g class="node st-licence" data-id="dropbear_firmware" tabindex="0" role="button" aria-label="dropbear_firmware, Hardware" style="--dc:var(--d-hardware)">
+<rect class="pill" x="300" y="368" width="250" height="34" rx="8"/>
+<circle class="dot" cx="316" cy="385.0" r="5"/>
+<text class="nname" x="330" y="389.6">dropbear_firmware</text>
+<circle class="ring" cx="316" cy="385.0" r="10"/>
+<circle class="stepbg" cx="533" cy="385.0" r="10"/>
+<text class="stepno" x="533" y="389.0" text-anchor="middle"></text>
+</g>
+<g class="node st-new" data-id="dropbear_carapace" tabindex="0" role="button" aria-label="dropbear_carapace, Hardware" style="--dc:var(--d-hardware)">
+<rect class="pill" x="300" y="410" width="250" height="34" rx="8"/>
+<circle class="dot" cx="316" cy="427.0" r="5"/>
+<text class="nname" x="330" y="431.6">dropbear_carapace</text>
+<rect class="chip c-mk" x="490.8" y="418.0" width="51.2" height="18" rx="4"/>
+<text class="chipt c-mk" x="516.4" y="430.6" text-anchor="middle">Mk.1–16</text>
+<rect class="chip c-new" x="458.0" y="418.0" width="28.8" height="18" rx="4"/>
+<text class="chipt c-new" x="472.4" y="430.6" text-anchor="middle">NEW</text>
+<circle class="ring" cx="316" cy="427.0" r="10"/>
+<circle class="stepbg" cx="533" cy="427.0" r="10"/>
+<text class="stepno" x="533" y="431.0" text-anchor="middle"></text>
+</g>
+<g class="node st-licence" data-id="Dropbear-Neck-Assembly" tabindex="0" role="button" aria-label="Dropbear-Neck-Assembly, Hardware" style="--dc:var(--d-hardware)">
+<rect class="pill" x="300" y="452" width="250" height="34" rx="8"/>
+<circle class="dot" cx="316" cy="469.0" r="5"/>
+<text class="nname" x="330" y="473.6">Dropbear-Neck-Assembly</text>
+<rect class="chip c-fork" x="507.6" y="460.0" width="34.4" height="18" rx="4"/>
+<text class="chipt c-fork" x="524.8" y="472.6" text-anchor="middle">FORK</text>
+<circle class="ring" cx="316" cy="469.0" r="10"/>
+<circle class="stepbg" cx="533" cy="469.0" r="10"/>
+<text class="stepno" x="533" y="473.0" text-anchor="middle"></text>
+</g>
+<g class="node st-licence" data-id="dropbear-feet" tabindex="0" role="button" aria-label="dropbear-feet, Hardware" style="--dc:var(--d-hardware)">
+<rect class="pill" x="300" y="494" width="250" height="34" rx="8"/>
+<circle class="dot" cx="316" cy="511.0" r="5"/>
+<text class="nname" x="330" y="515.6">dropbear-feet</text>
+<rect class="chip c-fork" x="507.6" y="502.0" width="34.4" height="18" rx="4"/>
+<text class="chipt c-fork" x="524.8" y="514.6" text-anchor="middle">FORK</text>
+<circle class="ring" cx="316" cy="511.0" r="10"/>
+<circle class="stepbg" cx="533" cy="511.0" r="10"/>
+<text class="stepno" x="533" y="515.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="dropbear_sim" tabindex="0" role="button" aria-label="dropbear_sim, Simulation" style="--dc:var(--d-sim)">
+<rect class="pill" x="584" y="158" width="250" height="34" rx="8"/>
+<circle class="dot" cx="600" cy="175.0" r="5"/>
+<text class="nname" x="614" y="179.6">dropbear_sim</text>
+<circle class="ring" cx="600" cy="175.0" r="10"/>
+<circle class="stepbg" cx="817" cy="175.0" r="10"/>
+<text class="stepno" x="817" y="179.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="dropbear_mjcf" tabindex="0" role="button" aria-label="dropbear_mjcf, Simulation" style="--dc:var(--d-sim)">
+<rect class="pill" x="584" y="200" width="250" height="34" rx="8"/>
+<circle class="dot" cx="600" cy="217.0" r="5"/>
+<text class="nname" x="614" y="221.6">dropbear_mjcf</text>
+<rect class="chip c-v2" x="802.8" y="208.0" width="23.2" height="18" rx="4"/>
+<text class="chipt c-v2" x="814.4" y="220.6" text-anchor="middle">v2</text>
+<circle class="ring" cx="600" cy="217.0" r="10"/>
+<circle class="stepbg" cx="817" cy="217.0" r="10"/>
+<text class="stepno" x="817" y="221.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="dropbear_urdf" tabindex="0" role="button" aria-label="dropbear_urdf, Simulation" style="--dc:var(--d-sim)">
+<rect class="pill" x="584" y="242" width="250" height="34" rx="8"/>
+<circle class="dot" cx="600" cy="259.0" r="5"/>
+<text class="nname" x="614" y="263.6">dropbear_urdf</text>
+<rect class="chip c-v2" x="802.8" y="250.0" width="23.2" height="18" rx="4"/>
+<text class="chipt c-v2" x="814.4" y="262.6" text-anchor="middle">v2</text>
+<circle class="ring" cx="600" cy="259.0" r="10"/>
+<circle class="stepbg" cx="817" cy="259.0" r="10"/>
+<text class="stepno" x="817" y="263.0" text-anchor="middle"></text>
+</g>
+<g class="node st-licence" data-id="dropbear_rviz" tabindex="0" role="button" aria-label="dropbear_rviz, Simulation" style="--dc:var(--d-sim)">
+<rect class="pill" x="584" y="284" width="250" height="34" rx="8"/>
+<circle class="dot" cx="600" cy="301.0" r="5"/>
+<text class="nname" x="614" y="305.6">dropbear_rviz</text>
+<circle class="ring" cx="600" cy="301.0" r="10"/>
+<circle class="stepbg" cx="817" cy="301.0" r="10"/>
+<text class="stepno" x="817" y="305.0" text-anchor="middle"></text>
+</g>
+<g class="node st-licence" data-id="dropbear_gazebo" tabindex="0" role="button" aria-label="dropbear_gazebo, Simulation" style="--dc:var(--d-sim)">
+<rect class="pill" x="584" y="326" width="250" height="34" rx="8"/>
+<circle class="dot" cx="600" cy="343.0" r="5"/>
+<text class="nname" x="614" y="347.6">dropbear_gazebo</text>
+<circle class="ring" cx="600" cy="343.0" r="10"/>
+<circle class="stepbg" cx="817" cy="343.0" r="10"/>
+<text class="stepno" x="817" y="347.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="dropbear_ros" tabindex="0" role="button" aria-label="dropbear_ros, Simulation" style="--dc:var(--d-sim)">
+<rect class="pill" x="584" y="368" width="250" height="34" rx="8"/>
+<circle class="dot" cx="600" cy="385.0" r="5"/>
+<text class="nname" x="614" y="389.6">dropbear_ros</text>
+<circle class="ring" cx="600" cy="385.0" r="10"/>
+<circle class="stepbg" cx="817" cy="385.0" r="10"/>
+<text class="stepno" x="817" y="389.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="hyperspawn_isaacstack" tabindex="0" role="button" aria-label="hyperspawn_isaacstack, Simulation" style="--dc:var(--d-sim)">
+<rect class="pill" x="584" y="410" width="250" height="34" rx="8"/>
+<circle class="dot" cx="600" cy="427.0" r="5"/>
+<text class="nname" x="614" y="431.6">hyperspawn_isaacstack</text>
+<circle class="ring" cx="600" cy="427.0" r="10"/>
+<circle class="stepbg" cx="817" cy="427.0" r="10"/>
+<text class="stepno" x="817" y="431.0" text-anchor="middle"></text>
+</g>
+<g class="node st-licence" data-id="dropbear_isaac" tabindex="0" role="button" aria-label="dropbear_isaac, Simulation" style="--dc:var(--d-sim)">
+<rect class="pill" x="584" y="452" width="250" height="34" rx="8"/>
+<circle class="dot" cx="600" cy="469.0" r="5"/>
+<text class="nname" x="614" y="473.6">dropbear_isaac</text>
+<circle class="ring" cx="600" cy="469.0" r="10"/>
+<circle class="stepbg" cx="817" cy="469.0" r="10"/>
+<text class="stepno" x="817" y="473.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="dropbear_rl" tabindex="0" role="button" aria-label="dropbear_rl, Simulation" style="--dc:var(--d-sim)">
+<rect class="pill" x="584" y="494" width="250" height="34" rx="8"/>
+<circle class="dot" cx="600" cy="511.0" r="5"/>
+<text class="nname" x="614" y="515.6">dropbear_rl</text>
+<rect class="chip c-fork" x="791.6" y="502.0" width="34.4" height="18" rx="4"/>
+<text class="chipt c-fork" x="808.8" y="514.6" text-anchor="middle">FORK</text>
+<circle class="ring" cx="600" cy="511.0" r="10"/>
+<circle class="stepbg" cx="817" cy="511.0" r="10"/>
+<text class="stepno" x="817" y="515.0" text-anchor="middle"></text>
+</g>
+<g class="node st-unchanged" data-id="urdf2mjcf" tabindex="0" role="button" aria-label="urdf2mjcf, Simulation" style="--dc:var(--d-sim)">
+<rect class="pill" x="584" y="536" width="250" height="34" rx="8"/>
+<circle class="dot" cx="600" cy="553.0" r="5"/>
+<text class="nname" x="614" y="557.6">urdf2mjcf</text>
+<rect class="chip c-fork" x="791.6" y="544.0" width="34.4" height="18" rx="4"/>
+<text class="chipt c-fork" x="808.8" y="556.6" text-anchor="middle">FORK</text>
+<circle class="ring" cx="600" cy="553.0" r="10"/>
+<circle class="stepbg" cx="817" cy="553.0" r="10"/>
+<text class="stepno" x="817" y="557.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="dropbear-wbc" tabindex="0" role="button" aria-label="dropbear-wbc, Learning and control" style="--dc:var(--d-learning)">
+<rect class="pill" x="868" y="158" width="250" height="34" rx="8"/>
+<circle class="dot" cx="884" cy="175.0" r="5"/>
+<text class="nname" x="898" y="179.6">dropbear-wbc</text>
+<circle class="ring" cx="884" cy="175.0" r="10"/>
+<circle class="stepbg" cx="1101" cy="175.0" r="10"/>
+<text class="stepno" x="1101" y="179.0" text-anchor="middle"></text>
+</g>
+<g class="node st-new" data-id="dropbear_motions" tabindex="0" role="button" aria-label="dropbear_motions, Learning and control" style="--dc:var(--d-learning)">
+<rect class="pill" x="868" y="200" width="250" height="34" rx="8"/>
+<circle class="dot" cx="884" cy="217.0" r="5"/>
+<text class="nname" x="898" y="221.6">dropbear_motions</text>
+<rect class="chip c-new" x="1081.2" y="208.0" width="28.8" height="18" rx="4"/>
+<text class="chipt c-new" x="1095.6" y="220.6" text-anchor="middle">NEW</text>
+<circle class="ring" cx="884" cy="217.0" r="10"/>
+<circle class="stepbg" cx="1101" cy="217.0" r="10"/>
+<text class="stepno" x="1101" y="221.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="dropbear_testing" tabindex="0" role="button" aria-label="dropbear_testing, Learning and control" style="--dc:var(--d-learning)">
+<rect class="pill" x="868" y="242" width="250" height="34" rx="8"/>
+<circle class="dot" cx="884" cy="259.0" r="5"/>
+<text class="nname" x="898" y="263.6">dropbear_testing</text>
+<circle class="ring" cx="884" cy="259.0" r="10"/>
+<circle class="stepbg" cx="1101" cy="259.0" r="10"/>
+<text class="stepno" x="1101" y="263.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="dropbear_sim2real" tabindex="0" role="button" aria-label="dropbear_sim2real, Learning and control" style="--dc:var(--d-learning)">
+<rect class="pill" x="868" y="284" width="250" height="34" rx="8"/>
+<circle class="dot" cx="884" cy="301.0" r="5"/>
+<text class="nname" x="898" y="305.6">dropbear_sim2real</text>
+<circle class="ring" cx="884" cy="301.0" r="10"/>
+<circle class="stepbg" cx="1101" cy="301.0" r="10"/>
+<text class="stepno" x="1101" y="305.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="llm-control" tabindex="0" role="button" aria-label="llm-control, Learning and control" style="--dc:var(--d-learning)">
+<rect class="pill" x="868" y="326" width="250" height="34" rx="8"/>
+<circle class="dot" cx="884" cy="343.0" r="5"/>
+<text class="nname" x="898" y="347.6">llm-control</text>
+<circle class="ring" cx="884" cy="343.0" r="10"/>
+<circle class="stepbg" cx="1101" cy="343.0" r="10"/>
+<text class="stepno" x="1101" y="347.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="dropbear_teleop" tabindex="0" role="button" aria-label="dropbear_teleop, Learning and control" style="--dc:var(--d-learning)">
+<rect class="pill" x="868" y="368" width="250" height="34" rx="8"/>
+<circle class="dot" cx="884" cy="385.0" r="5"/>
+<text class="nname" x="898" y="389.6">dropbear_teleop</text>
+<circle class="ring" cx="884" cy="385.0" r="10"/>
+<circle class="stepbg" cx="1101" cy="385.0" r="10"/>
+<text class="stepno" x="1101" y="389.0" text-anchor="middle"></text>
+</g>
+<g class="node st-licence" data-id="dropbear-locomotion" tabindex="0" role="button" aria-label="dropbear-locomotion, Learning and control" style="--dc:var(--d-learning)">
+<rect class="pill" x="868" y="410" width="250" height="34" rx="8"/>
+<circle class="dot" cx="884" cy="427.0" r="5"/>
+<text class="nname" x="898" y="431.6">dropbear-locomotion</text>
+<rect class="chip c-fork" x="1075.6" y="418.0" width="34.4" height="18" rx="4"/>
+<text class="chipt c-fork" x="1092.8" y="430.6" text-anchor="middle">FORK</text>
+<circle class="ring" cx="884" cy="427.0" r="10"/>
+<circle class="stepbg" cx="1101" cy="427.0" r="10"/>
+<text class="stepno" x="1101" y="431.0" text-anchor="middle"></text>
+</g>
+<g class="node st-forked" data-id="dropbear-research" tabindex="0" role="button" aria-label="dropbear-research, Learning and control" style="--dc:var(--d-learning)">
+<rect class="pill" x="868" y="452" width="250" height="34" rx="8"/>
+<circle class="dot" cx="884" cy="469.0" r="5"/>
+<text class="nname" x="898" y="473.6">dropbear-research</text>
+<rect class="chip c-fork" x="1075.6" y="460.0" width="34.4" height="18" rx="4"/>
+<text class="chipt c-fork" x="1092.8" y="472.6" text-anchor="middle">FORK</text>
+<circle class="ring" cx="884" cy="469.0" r="10"/>
+<circle class="stepbg" cx="1101" cy="469.0" r="10"/>
+<text class="stepno" x="1101" y="473.0" text-anchor="middle"></text>
+</g>
+<g class="node st-forked" data-id="dropbear_control" tabindex="0" role="button" aria-label="dropbear_control, Learning and control" style="--dc:var(--d-learning)">
+<rect class="pill" x="868" y="494" width="250" height="34" rx="8"/>
+<circle class="dot" cx="884" cy="511.0" r="5"/>
+<text class="nname" x="898" y="515.6">dropbear_control</text>
+<rect class="chip c-fork" x="1075.6" y="502.0" width="34.4" height="18" rx="4"/>
+<text class="chipt c-fork" x="1092.8" y="514.6" text-anchor="middle">FORK</text>
+<circle class="ring" cx="884" cy="511.0" r="10"/>
+<circle class="stepbg" cx="1101" cy="511.0" r="10"/>
+<text class="stepno" x="1101" y="515.0" text-anchor="middle"></text>
+</g>
+<g class="node st-new" data-id="hyperspawn.github.io" tabindex="0" role="button" aria-label="hyperspawn.github.io, Dropbear" style="--dc:var(--d-front)">
+<rect class="pill" x="16" y="50" width="250" height="34" rx="8"/>
+<circle class="dot" cx="32" cy="67.0" r="5"/>
+<text class="nname" x="46" y="71.6">hyperspawn.github.io</text>
+<rect class="chip c-new" x="229.2" y="58.0" width="28.8" height="18" rx="4"/>
+<text class="chipt c-new" x="243.6" y="70.6" text-anchor="middle">NEW</text>
+<circle class="ring" cx="32" cy="67.0" r="10"/>
+<circle class="stepbg" cx="249" cy="67.0" r="10"/>
+<text class="stepno" x="249" y="71.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="dropbear_docs" tabindex="0" role="button" aria-label="dropbear_docs, Dropbear" style="--dc:var(--d-front)">
+<rect class="pill" x="300" y="50" width="250" height="34" rx="8"/>
+<circle class="dot" cx="316" cy="67.0" r="5"/>
+<text class="nname" x="330" y="71.6">dropbear_docs</text>
+<rect class="chip c-v2" x="518.8" y="58.0" width="23.2" height="18" rx="4"/>
+<text class="chipt c-v2" x="530.4" y="70.6" text-anchor="middle">v2</text>
+<circle class="ring" cx="316" cy="67.0" r="10"/>
+<circle class="stepbg" cx="533" cy="67.0" r="10"/>
+<text class="stepno" x="533" y="71.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id="Dropbear" tabindex="0" role="button" aria-label="Dropbear, Dropbear" style="--dc:var(--d-front)">
+<rect class="pill" x="584" y="50" width="250" height="34" rx="8"/>
+<circle class="dot" cx="600" cy="67.0" r="5"/>
+<text class="nname" x="614" y="71.6">Dropbear</text>
+<rect class="chip c-v2" x="802.8" y="58.0" width="23.2" height="18" rx="4"/>
+<text class="chipt c-v2" x="814.4" y="70.6" text-anchor="middle">v2</text>
+<circle class="ring" cx="600" cy="67.0" r="10"/>
+<circle class="stepbg" cx="817" cy="67.0" r="10"/>
+<text class="stepno" x="817" y="71.0" text-anchor="middle"></text>
+</g>
+<g class="node st-work" data-id=".github" tabindex="0" role="button" aria-label=".github, Dropbear" style="--dc:var(--d-front)">
+<rect class="pill" x="868" y="50" width="250" height="34" rx="8"/>
+<circle class="dot" cx="884" cy="67.0" r="5"/>
+<text class="nname" x="898" y="71.6">.github</text>
+<circle class="ring" cx="884" cy="67.0" r="10"/>
+<circle class="stepbg" cx="1101" cy="67.0" r="10"/>
+<text class="stepno" x="1101" y="71.0" text-anchor="middle"></text>
+</g>
+<g class="node hf" data-id="Hyperspawn/dropbear-cad" tabindex="0" role="button" aria-label="Hyperspawn/dropbear-cad on Hugging Face" style="--dc:var(--d-hf)"><rect class="pill" x="300.0" y="676.0" width="126.3" height="84" rx="8"/><ellipse class="disk" cx="320.0" cy="694.0" rx="9" ry="3.5"/><path class="disk" d="M311.0,694.0 V705.0 A9,3.5 0 0 0 329.0,705.0 V694.0"/><text class="hfpre" x="336.0" y="698.0">dropbear-</text><text class="nname" x="312.0" y="726.0">cad</text><text class="hfmeta" x="312.0" y="746.0">736 MB · 14 files</text><circle class="ring" cx="320.0" cy="700.0" r="0"/></g>
+<g class="node hf" data-id="Hyperspawn/dropbear-cad-data" tabindex="0" role="button" aria-label="Hyperspawn/dropbear-cad-data on Hugging Face" style="--dc:var(--d-hf)"><rect class="pill" x="438.3" y="676.0" width="126.3" height="84" rx="8"/><ellipse class="disk" cx="458.3" cy="694.0" rx="9" ry="3.5"/><path class="disk" d="M449.3,694.0 V705.0 A9,3.5 0 0 0 467.3,705.0 V694.0"/><text class="hfpre" x="474.3" y="698.0">dropbear-</text><text class="nname" x="450.3" y="726.0">cad-data</text><text class="hfmeta" x="450.3" y="746.0">797 MB · 401 files</text><circle class="ring" cx="458.3" cy="700.0" r="0"/></g>
+<g class="node hf" data-id="Hyperspawn/dropbear-carapace-data" tabindex="0" role="button" aria-label="Hyperspawn/dropbear-carapace-data on Hugging Face" style="--dc:var(--d-hf)"><rect class="pill" x="576.7" y="676.0" width="126.3" height="84" rx="8"/><ellipse class="disk" cx="596.7" cy="694.0" rx="9" ry="3.5"/><path class="disk" d="M587.7,694.0 V705.0 A9,3.5 0 0 0 605.7,705.0 V694.0"/><text class="hfpre" x="612.7" y="698.0">dropbear-</text><text class="nname" x="588.7" y="726.0">carapace-data</text><text class="hfmeta" x="588.7" y="746.0">2.7 GB · 148 files</text><circle class="ring" cx="596.7" cy="700.0" r="0"/></g>
+<g class="node hf" data-id="Hyperspawn/dropbear-3d" tabindex="0" role="button" aria-label="Hyperspawn/dropbear-3d on Hugging Face" style="--dc:var(--d-hf)"><rect class="pill" x="715.0" y="676.0" width="126.3" height="84" rx="8"/><ellipse class="disk" cx="735.0" cy="694.0" rx="9" ry="3.5"/><path class="disk" d="M726.0,694.0 V705.0 A9,3.5 0 0 0 744.0,705.0 V694.0"/><text class="hfpre" x="751.0" y="698.0">dropbear-</text><text class="nname" x="727.0" y="726.0">3d</text><text class="hfmeta" x="727.0" y="746.0">10.8 GB · 26 files</text><circle class="ring" cx="735.0" cy="700.0" r="0"/></g>
+<g class="node hf" data-id="Hyperspawn/dropbear-motions" tabindex="0" role="button" aria-label="Hyperspawn/dropbear-motions on Hugging Face" style="--dc:var(--d-hf)"><rect class="pill" x="853.3" y="676.0" width="126.3" height="84" rx="8"/><ellipse class="disk" cx="873.3" cy="694.0" rx="9" ry="3.5"/><path class="disk" d="M864.3,694.0 V705.0 A9,3.5 0 0 0 882.3,705.0 V694.0"/><text class="hfpre" x="889.3" y="698.0">dropbear-</text><text class="nname" x="865.3" y="726.0">motions</text><text class="hfmeta" x="865.3" y="746.0">234 MB · 609 files</text><circle class="ring" cx="873.3" cy="700.0" r="0"/></g>
+<g class="node hf" data-id="Hyperspawn/dropbear-wbc" tabindex="0" role="button" aria-label="Hyperspawn/dropbear-wbc on Hugging Face" style="--dc:var(--d-hf)"><rect class="pill" x="991.7" y="676.0" width="126.3" height="84" rx="8"/><ellipse class="disk" cx="1011.7" cy="694.0" rx="9" ry="3.5"/><path class="disk" d="M1002.7,694.0 V705.0 A9,3.5 0 0 0 1020.7,705.0 V694.0"/><text class="hfpre" x="1027.7" y="698.0">dropbear-</text><text class="nname" x="1003.7" y="726.0">wbc</text><text class="hfmeta" x="1003.7" y="746.0">890 MB · 755 files</text><circle class="ring" cx="1011.7" cy="700.0" r="0"/></g>
+</g></svg>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</section>
+
+<section id="versions" class="wrap">
+  <div class="sechead">
+    <div>
+      <h2>One robot, three versions</h2>
+      <p class="lede">A hardware version is a set of parts that belong together: motors, brackets, printed parts, the BOM and the robot models built from them. The newest comes first. Every hardware and simulation repository tags the same version, so you can check out one consistent robot.</p>
+    </div>
+  </div>
+  <div class="vers"><article class="ver"><div class="vimg"><img src="img/v1.jpg" alt="Dropbear v1, the 2025 CAD render" loading="lazy"></div><div class="vbody"><div class="vhead"><span class="vname">v1</span><span class="stamp">Design</span></div><p class="vwhat">The 2025 CAD</p><dl><div class="vr"><dt>Legs</dt><dd>X10-S2 1:35 at hip roll, hip pitch and knee</dd></div><div class="vr"><dt>Ankles</dt><dd>X8 Pro</dd></div><div class="vr"><dt>Joints</dt><dd>22 + 6 neck steppers</dd></div><div class="vr"><dt>Mass</dt><dd>56.2 kg (CAD)</dd></div><div class="vr"><dt>Height</dt><dd>1.86 m</dd></div></dl></div></article><article class="ver"><div class="vimg"><img src="img/v1_1.jpg" alt="The real Dropbear in the lab" loading="lazy"></div><div class="vbody"><div class="vhead"><span class="vname">v1.1</span><span class="stamp">On the bench</span></div><p class="vwhat">The robot as built</p><dl><div class="vr"><dt>Legs</dt><dd>hip roll not installed; CEM-60 at hip pitch and knee</dd></div><div class="vr"><dt>Hip yaw</dt><dd>X10 1:7</dd></div><div class="vr"><dt>Joints</dt><dd>20 powered + 6 neck</dd></div><div class="vr"><dt>Mass</dt><dd>not weighed (about 60-65 kg)</dd></div><div class="vr"><dt>Height</dt><dd>1.86 m</dd></div></dl></div></article><article class="ver current"><div class="vimg"><img src="img/v2.jpg" alt="Which motor is where in Dropbear v2" loading="lazy"></div><div class="vbody"><div class="vhead"><span class="vname">v2</span><span class="stamp">CAD and simulation done; parts to order</span></div><p class="vwhat">The final actuators</p><dl><div class="vr"><dt>Legs</dt><dd>X8-120 hip roll and pitch, X10-200 knee, X8-120 hip yaw</dd></div><div class="vr"><dt>Ankles</dt><dd>X6-60, two per foot</dd></div><div class="vr"><dt>Joints</dt><dd>22 + 6 neck steppers</dd></div><div class="vr"><dt>Mass</dt><dd>59.6 kg (simulation)</dd></div><div class="vr"><dt>To buy</dt><dd>10 X8-120, 4 X10-200, 4 X6-60, about $12,000</dd></div></dl></div></article></div>
+  <div class="tagline">Tagged <b>v2</b>: <a class="tagchip" href="https://github.com/Hyperspawn/dropbear_actuators/tree/v2">dropbear_actuators</a> <a class="tagchip" href="https://github.com/Hyperspawn/dropbear_hardware/tree/v2">dropbear_hardware</a> <a class="tagchip" href="https://github.com/Hyperspawn/dropbear_cad/tree/v2">dropbear_cad</a> <a class="tagchip" href="https://github.com/Hyperspawn/dropbear_printables/tree/v2">dropbear_printables</a> <a class="tagchip" href="https://github.com/Hyperspawn/dropbear_bom/tree/v2">dropbear_bom</a> <a class="tagchip" href="https://github.com/Hyperspawn/dropbear_electronics/tree/v2">dropbear_electronics</a> <a class="tagchip" href="https://github.com/Hyperspawn/dropbear_mjcf/tree/v2">dropbear_mjcf</a> <a class="tagchip" href="https://github.com/Hyperspawn/dropbear_urdf/tree/v2">dropbear_urdf</a> <a class="tagchip" href="https://github.com/Hyperspawn/dropbear_docs/tree/v2">dropbear_docs</a> <a class="tagchip" href="https://github.com/Hyperspawn/Dropbear/tree/v2">Dropbear</a></div>
+</section>
+
+<section id="storage" class="wrap">
+  <div class="sechead">
+    <div>
+      <h2>Where the heavy files live</h2>
+      <p class="lede">Git holds the code, the docs and the small files. CAD exports, meshes, Blender scenes, motion clips and trained weights live on Hugging Face. Each repository lists its heavy files in a manifest, and one command fetches and checks them.</p>
+    </div>
+  </div>
+  <div class="flow" aria-label="How heavy files reach you">
+    <div class="fstep"><code>git clone</code><p>Code, docs, previews and the manifest. Small and fast.</p></div>
+    <div class="fstep"><code>data_manifest.json</code><p>Every heavy file: where it lives on Hugging Face, its size and its SHA-256.</p></div>
+    <div class="fstep"><code>python tools/fetch_data.py</code><p>Downloads the groups you ask for. Plain Python, no extra installs.</p></div>
+    <div class="fstep"><code>data/</code><p>Each file checked against its SHA-256 before you use it.</p></div>
+  </div>
+  <div class="hfchart" role="list" aria-label="Hugging Face repositories by size"><a class="hfrow" href="https://huggingface.co/datasets/Hyperspawn/dropbear-3d" data-tip="Hyperspawn/dropbear-3d: 10.84 GB, 26 files. Fetched by dropbear_blender."><span class="hfname">dropbear-3d<small>dataset · fetched by dropbear_blender</small></span><span class="hfbar"><span style="width:100.00%"></span></span><span class="hfval">10.84 GB<small>26 files</small></span></a><a class="hfrow" href="https://huggingface.co/datasets/Hyperspawn/dropbear-carapace-data" data-tip="Hyperspawn/dropbear-carapace-data: 2.72 GB, 148 files. Fetched by dropbear_carapace."><span class="hfname">dropbear-carapace-data<small>dataset · fetched by dropbear_carapace</small></span><span class="hfbar"><span style="width:25.10%"></span></span><span class="hfval">2.72 GB<small>148 files</small></span></a><a class="hfrow" href="https://huggingface.co/Hyperspawn/dropbear-wbc" data-tip="Hyperspawn/dropbear-wbc: 0.89 GB, 755 files. Fetched by dropbear-wbc."><span class="hfname">dropbear-wbc<small>model · fetched by dropbear-wbc</small></span><span class="hfbar"><span style="width:8.21%"></span></span><span class="hfval">0.89 GB<small>755 files</small></span></a><a class="hfrow" href="https://huggingface.co/datasets/Hyperspawn/dropbear-cad-data" data-tip="Hyperspawn/dropbear-cad-data: 0.80 GB, 401 files. Fetched by dropbear_cad."><span class="hfname">dropbear-cad-data<small>dataset · fetched by dropbear_cad</small></span><span class="hfbar"><span style="width:7.35%"></span></span><span class="hfval">0.80 GB<small>401 files</small></span></a><a class="hfrow" href="https://huggingface.co/datasets/Hyperspawn/dropbear-cad" data-tip="Hyperspawn/dropbear-cad: 0.74 GB, 14 files. Fetched by dropbear_hardware."><span class="hfname">dropbear-cad<small>dataset · fetched by dropbear_hardware</small></span><span class="hfbar"><span style="width:6.79%"></span></span><span class="hfval">0.74 GB<small>14 files</small></span></a><a class="hfrow" href="https://huggingface.co/datasets/Hyperspawn/dropbear-motions" data-tip="Hyperspawn/dropbear-motions: 0.23 GB, 609 files. Fetched by dropbear_motions."><span class="hfname">dropbear-motions<small>dataset · fetched by dropbear_motions</small></span><span class="hfbar"><span style="width:2.15%"></span></span><span class="hfval">0.23 GB<small>609 files</small></span></a></div>
+</section>
+
+<section id="log" class="wrap">
+  <div class="sechead">
+    <div>
+      <h2>Everything pushed, 28 Nov to 30 Nov 2026</h2>
+      <p class="lede">58 commits to 34 repositories since the public release work began. Click a repository's name to find it on the map, or a commit to open it on GitHub.</p>
+    </div>
+  </div>
+  <div class="filters" role="group" aria-label="Filter by area">
+    <button class="fchip" type="button" data-f="all" aria-pressed="true">All areas</button><button class="fchip" type="button" data-f="front" style="--dc:var(--d-front)" aria-pressed="false">Dropbear</button><button class="fchip" type="button" data-f="hardware" style="--dc:var(--d-hardware)" aria-pressed="false">Hardware</button><button class="fchip" type="button" data-f="actuators" style="--dc:var(--d-actuators)" aria-pressed="false">Actuators</button><button class="fchip" type="button" data-f="sim" style="--dc:var(--d-sim)" aria-pressed="false">Simulation</button><button class="fchip" type="button" data-f="learning" style="--dc:var(--d-learning)" aria-pressed="false">Learning and control</button><button class="fchip" type="button" data-f="media" style="--dc:var(--d-media)" aria-pressed="false">Media and lab</button>
+    <label class="check"><input type="checkbox" id="hidelic"> Hide licence-only updates</label>
+  </div>
+  <div class="logs" id="logs"><div class="logrepo" data-domain="front" data-status="work" style="--dc:var(--d-front)"><button class="loghead" type="button" data-id="Dropbear"><span class="ldot"></span><span class="lname">Dropbear</span><span class="lstat st-work">Work pushed</span><span class="lcount">2</span></button><ol><li><a href="https://github.com/Hyperspawn/Dropbear/commit/150a3da"><time>11/30</time><span>dropbear.repos: add dropbear_blender</span><code>150a3da</code></a></li><li><a href="https://github.com/Hyperspawn/Dropbear/commit/ee1f66c"><time>11/30</time><span>Dropbear v2: version history, roadmap, ecosystem and licences</span><code>ee1f66c</code></a></li></ol></div><div class="logrepo" data-domain="front" data-status="work" style="--dc:var(--d-front)"><button class="loghead" type="button" data-id="dropbear_docs"><span class="ldot"></span><span class="lname">dropbear_docs</span><span class="lstat st-work">Work pushed</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_docs/commit/d89b752"><time>11/30</time><span>The build guide, generated from the v2 CAD: 90 steps, every part</span><code>d89b752</code></a></li></ol></div><div class="logrepo" data-domain="front" data-status="work" style="--dc:var(--d-front)"><button class="loghead" type="button" data-id=".github"><span class="ldot"></span><span class="lname">.github</span><span class="lstat st-work">Work pushed</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/.github/commit/fe9163d"><time>11/30</time><span>Org profile: Dropbear v2, the lab in numbers, every repository; community defaults</span><code>fe9163d</code></a></li></ol></div><div class="logrepo" data-domain="hardware" data-status="new" style="--dc:var(--d-hardware)"><button class="loghead" type="button" data-id="dropbear_cad"><span class="ldot"></span><span class="lname">dropbear_cad</span><span class="lstat st-new">New</span><span class="lcount">5</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_cad/commit/c7b5477"><time>11/30</time><span>Generate the build guide skeleton from the CAD (tools/build_guide.py)</span><code>c7b5477</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_cad/commit/f271b66"><time>11/30</time><span>Export the whole robot as one GLB (tools/export_assembly.py)</span><code>f271b66</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_cad/commit/55cb639"><time>11/30</time><span>Export the parts v2 changed, ready to make</span><code>55cb639</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_cad/commit/f7d8c15"><time>11/30</time><span>Ignore local upload logs</span><code>f7d8c15</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_cad/commit/2d92042"><time>11/30</time><span>dropbear_cad: the pipeline that fitted Dropbear v2&#x27;s motors into the CAD</span><code>2d92042</code></a></li></ol></div><div class="logrepo" data-domain="hardware" data-status="new" style="--dc:var(--d-hardware)"><button class="loghead" type="button" data-id="dropbear_carapace"><span class="ldot"></span><span class="lname">dropbear_carapace</span><span class="lstat st-new">New</span><span class="lcount">4</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_carapace/commit/13db20f"><time>11/30</time><span>Live generator: Mk.16 &#x27;APEX&#x27; on Dropbear v2, portable</span><code>13db20f</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_carapace/commit/cd915bc"><time>11/29</time><span>Mk.16 &quot;APEX / ankle B out&quot;</span><code>cd915bc</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_carapace/commit/a4ab39e"><time>11/29</time><span>Mk.15 &quot;APEX / final hardware&quot;</span><code>a4ab39e</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_carapace/commit/ade2b8d"><time>11/29</time><span>Mk.14 &quot;APEX / final actuators&quot;</span><code>ade2b8d</code></a></li></ol></div><div class="logrepo" data-domain="hardware" data-status="work" style="--dc:var(--d-hardware)"><button class="loghead" type="button" data-id="dropbear_electronics"><span class="ldot"></span><span class="lname">dropbear_electronics</span><span class="lstat st-work">Work pushed</span><span class="lcount">2</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_electronics/commit/0ecb478"><time>11/30</time><span>CAN: require a 16 MHz MCP2515 clock at 1 Mbit/s (from robit-man&#x27;s bus audit)</span><code>0ecb478</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_electronics/commit/ef07e48"><time>11/30</time><span>48 V power, distribution requirements and CAN map for Dropbear v2</span><code>ef07e48</code></a></li></ol></div><div class="logrepo" data-domain="hardware" data-status="work" style="--dc:var(--d-hardware)"><button class="loghead" type="button" data-id="dropbear_hardware"><span class="ldot"></span><span class="lname">dropbear_hardware</span><span class="lstat st-work">Work pushed</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_hardware/commit/634e616"><time>11/30</time><span>v2 in front: the final-actuator assembly, v1 kept as the Fusion source</span><code>634e616</code></a></li></ol></div><div class="logrepo" data-domain="hardware" data-status="work" style="--dc:var(--d-hardware)"><button class="loghead" type="button" data-id="dropbear_printables"><span class="ldot"></span><span class="lname">dropbear_printables</span><span class="lstat st-work">Work pushed</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_printables/commit/0c8df97"><time>11/30</time><span>v2: the parts the final actuators changed, ready to make</span><code>0c8df97</code></a></li></ol></div><div class="logrepo" data-domain="hardware" data-status="work" style="--dc:var(--d-hardware)"><button class="loghead" type="button" data-id="dropbear_bom"><span class="ldot"></span><span class="lname">dropbear_bom</span><span class="lstat st-work">Work pushed</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_bom/commit/d744a0b"><time>11/30</time><span>A bill of materials for each Dropbear version</span><code>d744a0b</code></a></li></ol></div><div class="logrepo" data-domain="hardware" data-status="licence" style="--dc:var(--d-hardware)"><button class="loghead" type="button" data-id="dropbear_firmware"><span class="ldot"></span><span class="lname">dropbear_firmware</span><span class="lstat st-licence">Licence update</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_firmware/commit/4a1c660"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>4a1c660</code></a></li></ol></div><div class="logrepo" data-domain="hardware" data-status="licence" style="--dc:var(--d-hardware)"><button class="loghead" type="button" data-id="Dropbear-Neck-Assembly"><span class="ldot"></span><span class="lname">Dropbear-Neck-Assembly</span><span class="lstat st-licence">Licence update</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/Dropbear-Neck-Assembly/commit/a69240c"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>a69240c</code></a></li></ol></div><div class="logrepo" data-domain="hardware" data-status="licence" style="--dc:var(--d-hardware)"><button class="loghead" type="button" data-id="dropbear-feet"><span class="ldot"></span><span class="lname">dropbear-feet</span><span class="lstat st-licence">Licence update</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear-feet/commit/e2ddcd0"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>e2ddcd0</code></a></li></ol></div><div class="logrepo" data-domain="actuators" data-status="work" style="--dc:var(--d-actuators)"><button class="loghead" type="button" data-id="myactuator-can"><span class="ldot"></span><span class="lname">myactuator-can</span><span class="lstat st-work">Work pushed</span><span class="lcount">2</span></button><ol><li><a href="https://github.com/Hyperspawn/myactuator-can/commit/bd1cc45"><time>11/30</time><span>Add the actuator tables and notes, and the CEM series protocol and manuals</span><code>bd1cc45</code></a></li><li><a href="https://github.com/Hyperspawn/myactuator-can/commit/3b8985e"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>3b8985e</code></a></li></ol></div><div class="logrepo" data-domain="actuators" data-status="new" style="--dc:var(--d-actuators)"><button class="loghead" type="button" data-id="dropbear_actuators"><span class="ldot"></span><span class="lname">dropbear_actuators</span><span class="lstat st-new">New</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_actuators/commit/0068249"><time>11/30</time><span>dropbear_actuators: which motor goes in which joint of Dropbear v2, and why</span><code>0068249</code></a></li></ol></div><div class="logrepo" data-domain="actuators" data-status="work" style="--dc:var(--d-actuators)"><button class="loghead" type="button" data-id="actuator-testbench"><span class="ldot"></span><span class="lname">actuator-testbench</span><span class="lstat st-work">Work pushed</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/actuator-testbench/commit/72444bd"><time>11/30</time><span>The motor bench: incoming checks, twin measurements, CAN health, dyno plan</span><code>72444bd</code></a></li></ol></div><div class="logrepo" data-domain="sim" data-status="work" style="--dc:var(--d-sim)"><button class="loghead" type="button" data-id="dropbear_mjcf"><span class="ldot"></span><span class="lname">dropbear_mjcf</span><span class="lstat st-work">Work pushed</span><span class="lcount">3</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_mjcf/commit/62303b4"><time>11/30</time><span>Add the cleaned and tuned MJCF variants, their USD conversions and a walking demo</span><code>62303b4</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_mjcf/commit/acdac1c"><time>11/30</time><span>Dropbear by version: serial models of v1, v1.1 and v2</span><code>acdac1c</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_mjcf/commit/8f972b7"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>8f972b7</code></a></li></ol></div><div class="logrepo" data-domain="sim" data-status="work" style="--dc:var(--d-sim)"><button class="loghead" type="button" data-id="dropbear_urdf"><span class="ldot"></span><span class="lname">dropbear_urdf</span><span class="lstat st-work">Work pushed</span><span class="lcount">3</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_urdf/commit/f9241c2"><time>11/30</time><span>Add the granular URDF&#x27;s USD conversion and its per-link URDFs</span><code>f9241c2</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_urdf/commit/a1310d3"><time>11/30</time><span>Dropbear by version: serial models of v1, v1.1 and v2</span><code>a1310d3</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_urdf/commit/deb4355"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>deb4355</code></a></li></ol></div><div class="logrepo" data-domain="sim" data-status="work" style="--dc:var(--d-sim)"><button class="loghead" type="button" data-id="dropbear_sim"><span class="ldot"></span><span class="lname">dropbear_sim</span><span class="lstat st-work">Work pushed</span><span class="lcount">2</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_sim/commit/a929112"><time>11/30</time><span>Pick your simulator, with the v2 models; submodules at their latest</span><code>a929112</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_sim/commit/cfead7e"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>cfead7e</code></a></li></ol></div><div class="logrepo" data-domain="sim" data-status="work" style="--dc:var(--d-sim)"><button class="loghead" type="button" data-id="dropbear_ros"><span class="ldot"></span><span class="lname">dropbear_ros</span><span class="lstat st-work">Work pushed</span><span class="lcount">2</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_ros/commit/dc13ec5"><time>11/30</time><span>Add URDF iterations, the link analysis script and the Gazebo USD conversion</span><code>dc13ec5</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_ros/commit/10180b6"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>10180b6</code></a></li></ol></div><div class="logrepo" data-domain="sim" data-status="work" style="--dc:var(--d-sim)"><button class="loghead" type="button" data-id="hyperspawn_isaacstack"><span class="ldot"></span><span class="lname">hyperspawn_isaacstack</span><span class="lstat st-work">Work pushed</span><span class="lcount">2</span></button><ol><li><a href="https://github.com/Hyperspawn/hyperspawn_isaacstack/commit/cdeb323"><time>11/30</time><span>Add the Isaac Lab Dropbear package, task configs, scripts, CI and the WIP gallery</span><code>cdeb323</code></a></li><li><a href="https://github.com/Hyperspawn/hyperspawn_isaacstack/commit/085e200"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>085e200</code></a></li></ol></div><div class="logrepo" data-domain="sim" data-status="work" style="--dc:var(--d-sim)"><button class="loghead" type="button" data-id="dropbear_rl"><span class="ldot"></span><span class="lname">dropbear_rl</span><span class="lstat st-work">Work pushed</span><span class="lcount">2</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_rl/commit/6bdffed"><time>11/30</time><span>Actuator and sensor models, reward and PPO tuning, training videos (Oct 2025)</span><code>6bdffed</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_rl/commit/0a64a57"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>0a64a57</code></a></li></ol></div><div class="logrepo" data-domain="sim" data-status="licence" style="--dc:var(--d-sim)"><button class="loghead" type="button" data-id="dropbear_rviz"><span class="ldot"></span><span class="lname">dropbear_rviz</span><span class="lstat st-licence">Licence update</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_rviz/commit/a048857"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>a048857</code></a></li></ol></div><div class="logrepo" data-domain="sim" data-status="licence" style="--dc:var(--d-sim)"><button class="loghead" type="button" data-id="dropbear_gazebo"><span class="ldot"></span><span class="lname">dropbear_gazebo</span><span class="lstat st-licence">Licence update</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_gazebo/commit/928b79d"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>928b79d</code></a></li></ol></div><div class="logrepo" data-domain="sim" data-status="licence" style="--dc:var(--d-sim)"><button class="loghead" type="button" data-id="dropbear_isaac"><span class="ldot"></span><span class="lname">dropbear_isaac</span><span class="lstat st-licence">Licence update</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_isaac/commit/c9d6a2b"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>c9d6a2b</code></a></li></ol></div><div class="logrepo" data-domain="learning" data-status="work" style="--dc:var(--d-learning)"><button class="loghead" type="button" data-id="dropbear-wbc"><span class="ldot"></span><span class="lname">dropbear-wbc</span><span class="lstat st-work">Work pushed</span><span class="lcount">3</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear-wbc/commit/20ef9f8"><time>11/30</time><span>Merge pull request #4 from Hyperspawn/final-hardware-v2</span><code>20ef9f8</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear-wbc/commit/0e76839"><time>11/30</time><span>Assets: October policies and videos in the manifest; publishing some groups keeps the others&#x27; entries</span><code>0e76839</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear-wbc/commit/c32959c"><time>11/30</time><span>Dropbear v2 final hardware: hw_final motors, evaluation tools, October policies, licences</span><code>c32959c</code></a></li></ol></div><div class="logrepo" data-domain="learning" data-status="work" style="--dc:var(--d-learning)"><button class="loghead" type="button" data-id="dropbear_testing"><span class="ldot"></span><span class="lname">dropbear_testing</span><span class="lstat st-work">Work pushed</span><span class="lcount">2</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_testing/commit/e24c580"><time>11/30</time><span>Benchmarks as protocols, results per walker and per build, run_bench.py</span><code>e24c580</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_testing/commit/0803db1"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>0803db1</code></a></li></ol></div><div class="logrepo" data-domain="learning" data-status="work" style="--dc:var(--d-learning)"><button class="loghead" type="button" data-id="dropbear_sim2real"><span class="ldot"></span><span class="lname">dropbear_sim2real</span><span class="lstat st-work">Work pushed</span><span class="lcount">2</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_sim2real/commit/9c7fbd0"><time>11/30</time><span>The digital twin: what it models, every known gap, what a sim result proves</span><code>9c7fbd0</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_sim2real/commit/abdef23"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>abdef23</code></a></li></ol></div><div class="logrepo" data-domain="learning" data-status="new" style="--dc:var(--d-learning)"><button class="loghead" type="button" data-id="dropbear_motions"><span class="ldot"></span><span class="lname">dropbear_motions</span><span class="lstat st-new">New</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_motions/commit/6c5f740"><time>11/30</time><span>dropbear_motions: Dropbear&#x27;s motion library, previews and catalogue</span><code>6c5f740</code></a></li></ol></div><div class="logrepo" data-domain="learning" data-status="work" style="--dc:var(--d-learning)"><button class="loghead" type="button" data-id="llm-control"><span class="ldot"></span><span class="lname">llm-control</span><span class="lstat st-work">Work pushed</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/llm-control/commit/0115237"><time>11/30</time><span>Language to motion: ask.py, the live session, and the demo</span><code>0115237</code></a></li></ol></div><div class="logrepo" data-domain="learning" data-status="work" style="--dc:var(--d-learning)"><button class="loghead" type="button" data-id="dropbear_teleop"><span class="ldot"></span><span class="lname">dropbear_teleop</span><span class="lstat st-work">Work pushed</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_teleop/commit/d979728"><time>11/30</time><span>Neck, headset link and the new Quest page; licences and ecosystem links</span><code>d979728</code></a></li></ol></div><div class="logrepo" data-domain="learning" data-status="licence" style="--dc:var(--d-learning)"><button class="loghead" type="button" data-id="dropbear-locomotion"><span class="ldot"></span><span class="lname">dropbear-locomotion</span><span class="lstat st-licence">Licence update</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear-locomotion/commit/7c3988a"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>7c3988a</code></a></li></ol></div><div class="logrepo" data-domain="media" data-status="work" style="--dc:var(--d-media)"><button class="loghead" type="button" data-id="dropbear_media"><span class="ldot"></span><span class="lname">dropbear_media</span><span class="lstat st-work">Work pushed</span><span class="lcount">3</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_media/commit/4052a9a"><time>11/30</time><span>The Dropbear press kit: logos, renders, photos, video index, brand notes</span><code>4052a9a</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_media/commit/6c7d8a7"><time>11/30</time><span>Add three Dropbear renderings</span><code>6c7d8a7</code></a></li><li><a href="https://github.com/Hyperspawn/dropbear_media/commit/1565530"><time>11/30</time><span>Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)</span><code>1565530</code></a></li></ol></div><div class="logrepo" data-domain="media" data-status="new" style="--dc:var(--d-media)"><button class="loghead" type="button" data-id="dropbear_blender"><span class="ldot"></span><span class="lname">dropbear_blender</span><span class="lstat st-new">New</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_blender/commit/04df808"><time>11/30</time><span>dropbear_blender: Dropbear&#x27;s 3D model, scenes and render scripts</span><code>04df808</code></a></li></ol></div><div class="logrepo" data-domain="media" data-status="new" style="--dc:var(--d-media)"><button class="loghead" type="button" data-id="dropbear_crane"><span class="ldot"></span><span class="lname">dropbear_crane</span><span class="lstat st-new">New</span><span class="lcount">1</span></button><ol><li><a href="https://github.com/Hyperspawn/dropbear_crane/commit/fa00162"><time>11/30</time><span>Dropbear crane: a 200 kg rolling gantry that hangs a humanoid at chest height</span><code>fa00162</code></a></li></ol></div></div>
+  <p class="empty" id="logempty" hidden>No repositories match this filter.</p>
+</section>
+
+<section id="licences" class="wrap">
+  <div class="sechead"><div><h2>Licences</h2>
+    <p class="lede">Everything is free to use, study and remix for noncommercial work. Commercial use goes through Hyperspawn.</p></div></div>
+  <div class="two">
+    <div class="card"><span class="stamp" style="--sc:var(--d-learning)">Code</span><p class="big">PolyForm Noncommercial 1.0.0</p><p>Every script, tool, firmware and training stack.</p></div>
+    <div class="card"><span class="stamp" style="--sc:var(--d-hardware)">Everything else</span><p class="big">CC BY-NC-SA 4.0</p><p>CAD, STL, BOM, docs, images, video, 3D models, datasets and weights. Remixes are welcome and share alike.</p></div>
+    <div class="card"><span class="stamp" style="--sc:var(--d-hf)">Earlier files</span><p class="big">Old terms kept</p><p>Files published before 30 November 2026 keep the terms they were released under. The old licence stays beside the new one as <code>LICENSE-&lt;year&gt;</code>, in 23 repositories.</p></div>
+  </div>
+</section>
+
+<section id="open" class="wrap">
+  <div class="sechead"><div><h2>Still open</h2>
+    <p class="lede">What this release did not settle, and what the results here do not prove.</p></div></div>
+  <div class="open">
+    <div class="card"><h3>Three empty placeholders</h3><p><b>dropbear_brain</b>, <b>opencycloid-hs</b> and <b>openqdd-hs</b> have held only a README since May 2025.</p></div>
+    <div class="card"><h3>dropbear_control</h3><p>Brought in whole from a contributor's fork. Its parts may move into dropbear_firmware and dropbear_ros.</p></div>
+    <div class="card"><h3>The real robot</h3><p>v2 exists in CAD and simulation; its motors are still to order. Every policy result on this page is simulation on the motor twin. Nothing has run on v2 hardware.</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">Built from the live GitHub and Hugging Face state on 2 Dec 2026: repositories, commits, tags and file counts from the GitHub API, sizes from the Hugging Face Hub. The lines on the map are drawn by hand from what each repository's README says it uses. Source and scripts: <a href="https://github.com/Hyperspawn/hyperspawn.github.io">Hyperspawn/hyperspawn.github.io</a>.</footer>
+<div class="tip" id="tip" hidden></div>
+
+<script type="application/json" id="data">{"repos":{"myactuator-can":{"name":"myactuator-can","domain":"actuators","line":"Drop-in driver and diagnostics toolkit for the MyActuator motors in Dropbear.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/myactuator-can","created":"2025-05-28","files":407,"commits":[{"sha":"bd1cc45","date":"2026-11-30T14:34:24Z","msg":"Add the actuator tables and notes, and the CEM series protocol and manuals"},{"sha":"3b8985e","date":"2026-11-30T13:33:08Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":[],"releases":[],"old_licences":["LICENSE-2025"],"img":"img/myactuator-can.jpg","stars":3,"lang":"C++"},"dropbear_actuators":{"name":"dropbear_actuators","domain":"actuators","line":"Which motor goes in which joint of Dropbear, and why: datasheets, models, recorded demand.","status":"new","fork":false,"url":"https://github.com/Hyperspawn/dropbear_actuators","created":"2026-11-30","files":55,"commits":[{"sha":"0068249","date":"2026-11-30T12:54:10Z","msg":"dropbear_actuators: which motor goes in which joint of Dropbear v2, and why"}],"tags":["v2"],"releases":[],"old_licences":[],"img":"img/dropbear_actuators.jpg","stars":0,"lang":"Python"},"actuator-testbench":{"name":"actuator-testbench","domain":"actuators","line":"Bench tests for Dropbear's actuators: endurance, load and torque curves.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/actuator-testbench","created":"2025-05-28","files":13,"commits":[{"sha":"72444bd","date":"2026-11-30T13:46:11Z","msg":"The motor bench: incoming checks, twin measurements, CAN health, dyno plan"}],"tags":[],"releases":[],"old_licences":["LICENSE-2025"],"img":null,"stars":0,"lang":"Python"},"dropbear_media":{"name":"dropbear_media","domain":"media","line":"The Dropbear press kit: renders, logos, films and review boards.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/dropbear_media","created":"2025-05-28","files":21,"commits":[{"sha":"4052a9a","date":"2026-11-30T14:39:38Z","msg":"The Dropbear press kit: logos, renders, photos, video index, brand notes"},{"sha":"6c7d8a7","date":"2026-11-30T14:34:07Z","msg":"Add three Dropbear renderings"},{"sha":"1565530","date":"2026-11-30T13:32:43Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":[],"releases":[],"old_licences":["LICENSE-2025"],"img":"img/dropbear_media.jpg","stars":0,"lang":null},"dropbear_blender":{"name":"dropbear_blender","domain":"media","line":"Dropbear's rigged 3D model, scenes and render scripts.","status":"new","fork":false,"url":"https://github.com/Hyperspawn/dropbear_blender","created":"2026-11-30","files":40,"commits":[{"sha":"04df808","date":"2026-11-30T14:31:28Z","msg":"dropbear_blender: Dropbear's 3D model, scenes and render scripts"}],"tags":[],"releases":[],"old_licences":[],"img":"img/dropbear_blender.webp","stars":0,"lang":"Python"},"dropbear_crane":{"name":"dropbear_crane","domain":"media","line":"A 200 kg rolling gantry that hangs Dropbear at chest height for testing.","status":"new","fork":false,"url":"https://github.com/Hyperspawn/dropbear_crane","created":"2026-11-30","files":35,"commits":[{"sha":"fa00162","date":"2026-11-30T12:25:13Z","msg":"Dropbear crane: a 200 kg rolling gantry that hangs a humanoid at chest height"}],"tags":[],"releases":[],"old_licences":[],"img":"img/dropbear_crane.jpg","stars":0,"lang":"Python"},"dropbear_brain":{"name":"dropbear_brain","domain":"spare","line":"Empty since May 2025: a README only.","status":"empty","fork":false,"url":"https://github.com/Hyperspawn/dropbear_brain","created":"2025-05-28","files":2,"commits":[],"tags":[],"releases":[],"old_licences":[],"img":null,"stars":0,"lang":null},"opencycloid-hs":{"name":"opencycloid-hs","domain":"spare","line":"Empty since May 2025: a README only.","status":"empty","fork":false,"url":"https://github.com/Hyperspawn/opencycloid-hs","created":"2025-05-28","files":2,"commits":[],"tags":[],"releases":[],"old_licences":[],"img":null,"stars":0,"lang":null},"openqdd-hs":{"name":"openqdd-hs","domain":"spare","line":"Empty since May 2025: a README only.","status":"empty","fork":false,"url":"https://github.com/Hyperspawn/openqdd-hs","created":"2025-05-28","files":2,"commits":[],"tags":[],"releases":[],"old_licences":[],"img":null,"stars":0,"lang":null},"dropbear_hardware":{"name":"dropbear_hardware","domain":"hardware","line":"Dropbear's master CAD: the full assembly and every subassembly, v2 in front, v1 behind.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/dropbear_hardware","created":"2025-05-28","files":36,"commits":[{"sha":"634e616","date":"2026-11-30T13:19:32Z","msg":"v2 in front: the final-actuator assembly, v1 kept as the Fusion source"}],"tags":["v2"],"releases":[],"old_licences":["LICENSE-2025"],"img":"img/dropbear_hardware.jpg","stars":3,"lang":"Python"},"dropbear_cad":{"name":"dropbear_cad","domain":"hardware","line":"The engineering pipeline behind Dropbear v2: fit any actuator, re-make its brackets, check strength and motion.","status":"new","fork":false,"url":"https://github.com/Hyperspawn/dropbear_cad","created":"2026-11-30","files":216,"commits":[{"sha":"c7b5477","date":"2026-11-30T13:28:10Z","msg":"Generate the build guide skeleton from the CAD (tools/build_guide.py)"},{"sha":"f271b66","date":"2026-11-30T13:19:50Z","msg":"Export the whole robot as one GLB (tools/export_assembly.py)"},{"sha":"55cb639","date":"2026-11-30T13:13:09Z","msg":"Export the parts v2 changed, ready to make"},{"sha":"f7d8c15","date":"2026-11-30T12:40:09Z","msg":"Ignore local upload logs"},{"sha":"2d92042","date":"2026-11-30T12:37:49Z","msg":"dropbear_cad: the pipeline that fitted Dropbear v2's motors into the CAD"}],"tags":["v2"],"releases":[],"old_licences":[],"img":"img/dropbear_cad.jpg","stars":0,"lang":"Python"},"dropbear_printables":{"name":"dropbear_printables","domain":"hardware","line":"Every 3D-printed part of Dropbear, as STL and print plates, with print settings.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/dropbear_printables","created":"2025-05-28","files":450,"commits":[{"sha":"0c8df97","date":"2026-11-30T13:12:55Z","msg":"v2: the parts the final actuators changed, ready to make"}],"tags":["v2"],"releases":[],"old_licences":["LICENSE-2025"],"img":"img/dropbear_printables.jpg","stars":1,"lang":null},"dropbear_bom":{"name":"dropbear_bom","domain":"hardware","line":"Bill of materials for each Dropbear version, with cost and sourcing.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/dropbear_bom","created":"2025-05-28","files":16,"commits":[{"sha":"d744a0b","date":"2026-11-30T13:14:45Z","msg":"A bill of materials for each Dropbear version"}],"tags":["v2"],"releases":[],"old_licences":["LICENSE-2025"],"img":null,"stars":0,"lang":"Python"},"dropbear_electronics":{"name":"dropbear_electronics","domain":"hardware","line":"Dropbear's power and communication: 48 V supply, battery, distribution, CAN buses and IDs.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/dropbear_electronics","created":"2025-05-28","files":7,"commits":[{"sha":"0ecb478","date":"2026-11-30T13:46:21Z","msg":"CAN: require a 16 MHz MCP2515 clock at 1 Mbit/s (from robit-man's bus audit)"},{"sha":"ef07e48","date":"2026-11-30T13:17:49Z","msg":"48 V power, distribution requirements and CAN map for Dropbear v2"}],"tags":["v2"],"releases":[],"old_licences":["LICENSE-2025"],"img":null,"stars":0,"lang":"Python"},"dropbear_firmware":{"name":"dropbear_firmware","domain":"hardware","line":"Firmware for Dropbear's motor control boards: ESP32 CAN bridge and motor utilities.","status":"licence","fork":false,"url":"https://github.com/Hyperspawn/dropbear_firmware","created":"2025-05-28","files":12,"commits":[{"sha":"4a1c660","date":"2026-11-30T13:31:55Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":[],"releases":[],"old_licences":["LICENSE-2025"],"img":null,"stars":0,"lang":"C"},"dropbear_carapace":{"name":"dropbear_carapace","domain":"hardware","line":"Generative body panels for Dropbear: four design languages, sixteen versions.","status":"new","fork":false,"url":"https://github.com/Hyperspawn/dropbear_carapace","created":"2026-11-30","files":923,"commits":[{"sha":"13db20f","date":"2026-11-30T12:49:18Z","msg":"Live generator: Mk.16 'APEX' on Dropbear v2, portable"},{"sha":"cd915bc","date":"2026-11-29T23:10:30Z","msg":"Mk.16 \"APEX / ankle B out\""},{"sha":"a4ab39e","date":"2026-11-29T19:43:17Z","msg":"Mk.15 \"APEX / final hardware\""},{"sha":"ade2b8d","date":"2026-11-29T08:55:58Z","msg":"Mk.14 \"APEX / final actuators\""}],"tags":["mk16","mk15","mk14","mk13","mk12","mk11","mk10","mk9","mk8","mk7","mk6","mk5","mk4","mk3","mk2","mk1"],"releases":[],"old_licences":[],"img":"img/dropbear_carapace.jpg","stars":0,"lang":"Python"},"Dropbear-Neck-Assembly":{"name":"Dropbear-Neck-Assembly","domain":"hardware","line":"Dropbear's six-axis Stewart-platform neck and head.","status":"licence","fork":true,"url":"https://github.com/Hyperspawn/Dropbear-Neck-Assembly","created":"2025-04-08","files":20,"commits":[{"sha":"a69240c","date":"2026-11-30T13:33:58Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":[],"releases":[],"old_licences":[],"img":"img/Dropbear-Neck-Assembly.jpg","stars":0,"lang":"Python"},"dropbear-feet":{"name":"dropbear-feet","domain":"hardware","line":"Dropbear's feet, with pressure sensing.","status":"licence","fork":true,"url":"https://github.com/Hyperspawn/dropbear-feet","created":"2025-09-09","files":7,"commits":[{"sha":"e2ddcd0","date":"2026-11-30T13:31:37Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":[],"releases":[],"old_licences":[],"img":null,"stars":0,"lang":"Python"},"dropbear_sim":{"name":"dropbear_sim","domain":"sim","line":"Every Dropbear simulation in one place: pick your simulator.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/dropbear_sim","created":"2025-05-28","files":6,"commits":[{"sha":"a929112","date":"2026-11-30T13:41:31Z","msg":"Pick your simulator, with the v2 models; submodules at their latest"},{"sha":"cfead7e","date":"2026-11-30T13:32:10Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":[],"releases":[],"old_licences":["LICENSE-2025"],"img":null,"stars":0,"lang":null},"dropbear_mjcf":{"name":"dropbear_mjcf","domain":"sim","line":"Dropbear in MuJoCo: models with datasheet motors, scenes and demos.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/dropbear_mjcf","created":"2025-05-28","files":778,"commits":[{"sha":"62303b4","date":"2026-11-30T14:34:13Z","msg":"Add the cleaned and tuned MJCF variants, their USD conversions and a walking demo"},{"sha":"acdac1c","date":"2026-11-30T13:40:50Z","msg":"Dropbear by version: serial models of v1, v1.1 and v2"},{"sha":"8f972b7","date":"2026-11-30T13:32:49Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":["v2"],"releases":[],"old_licences":["LICENSE-2025"],"img":"img/dropbear_mjcf.jpg","stars":1,"lang":"Python"},"dropbear_urdf":{"name":"dropbear_urdf","domain":"sim","line":"Dropbear robot descriptions (URDF) for every hardware version.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/dropbear_urdf","created":"2025-05-28","files":894,"commits":[{"sha":"f9241c2","date":"2026-11-30T14:34:21Z","msg":"Add the granular URDF's USD conversion and its per-link URDFs"},{"sha":"a1310d3","date":"2026-11-30T13:40:55Z","msg":"Dropbear by version: serial models of v1, v1.1 and v2"},{"sha":"deb4355","date":"2026-11-30T13:32:58Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":["v2"],"releases":[],"old_licences":["LICENSE-2025"],"img":null,"stars":0,"lang":"Python"},"dropbear_rviz":{"name":"dropbear_rviz","domain":"sim","line":"Dropbear in RViz: the robot model with joint sliders.","status":"licence","fork":false,"url":"https://github.com/Hyperspawn/dropbear_rviz","created":"2025-05-28","files":860,"commits":[{"sha":"a048857","date":"2026-11-30T13:32:06Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":[],"releases":[],"old_licences":["LICENSE-2025"],"img":"img/dropbear_rviz.jpg","stars":0,"lang":"Python"},"dropbear_gazebo":{"name":"dropbear_gazebo","domain":"sim","line":"Dropbear in Gazebo with ros2_control.","status":"licence","fork":false,"url":"https://github.com/Hyperspawn/dropbear_gazebo","created":"2025-05-28","files":1298,"commits":[{"sha":"928b79d","date":"2026-11-30T13:31:59Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":[],"releases":[],"old_licences":["LICENSE-2025"],"img":null,"stars":0,"lang":"Python"},"dropbear_ros":{"name":"dropbear_ros","domain":"sim","line":"The ROS 2 workspace for Dropbear: messages, hardware interface, control, safety.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/dropbear_ros","created":"2025-05-28","files":769,"commits":[{"sha":"dc13ec5","date":"2026-11-30T14:34:18Z","msg":"Add URDF iterations, the link analysis script and the Gazebo USD conversion"},{"sha":"10180b6","date":"2026-11-30T13:32:53Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":[],"releases":[],"old_licences":["LICENSE-2025"],"img":null,"stars":0,"lang":"Python"},"hyperspawn_isaacstack":{"name":"hyperspawn_isaacstack","domain":"sim","line":"The 2025 Isaac Sim stack for Dropbear.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/hyperspawn_isaacstack","created":"2025-05-28","files":89,"commits":[{"sha":"cdeb323","date":"2026-11-30T14:34:50Z","msg":"Add the Isaac Lab Dropbear package, task configs, scripts, CI and the WIP gallery"},{"sha":"085e200","date":"2026-11-30T13:33:03Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":[],"releases":[],"old_licences":["LICENSE-2025"],"img":"img/hyperspawn_isaacstack.jpg","stars":0,"lang":"Python"},"dropbear_isaac":{"name":"dropbear_isaac","domain":"sim","line":"Dropbear v1 training in Isaac Sim and Isaac Lab (2025).","status":"licence","fork":false,"url":"https://github.com/Hyperspawn/dropbear_isaac","created":"2025-09-04","files":5,"commits":[{"sha":"c9d6a2b","date":"2026-11-30T13:39:02Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":[],"releases":[],"old_licences":["LICENSE-2025"],"img":"img/dropbear_isaac.jpg","stars":2,"lang":null},"dropbear_rl":{"name":"dropbear_rl","domain":"sim","line":"Dropbear v1 reinforcement-learning experiments (2025).","status":"work","fork":true,"url":"https://github.com/Hyperspawn/dropbear_rl","created":"2025-09-04","files":88,"commits":[{"sha":"6bdffed","date":"2026-11-30T14:36:17Z","msg":"Actuator and sensor models, reward and PPO tuning, training videos (Oct 2025)"},{"sha":"0a64a57","date":"2026-11-30T13:33:15Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":[],"releases":[],"old_licences":["LICENSE-2025"],"img":"img/dropbear_rl.jpg","stars":2,"lang":"Python"},"urdf2mjcf":{"name":"urdf2mjcf","domain":"sim","line":"A fork of a URDF-to-MJCF converter, used for the early MuJoCo models.","status":"unchanged","fork":true,"url":"https://github.com/Hyperspawn/urdf2mjcf","created":"2025-07-04","files":33,"commits":[],"tags":[],"releases":[],"old_licences":[],"img":null,"stars":0,"lang":"Python"},"dropbear-wbc":{"name":"dropbear-wbc","domain":"learning","line":"Whole-body control for Dropbear: simulation, training and trained policies.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/dropbear-wbc","created":"2026-09-30","files":582,"commits":[{"sha":"20ef9f8","date":"2026-11-30T12:24:43Z","msg":"Merge pull request #4 from Hyperspawn/final-hardware-v2"},{"sha":"0e76839","date":"2026-11-30T12:18:01Z","msg":"Assets: October policies and videos in the manifest; publishing some groups keeps the others' entries"},{"sha":"c32959c","date":"2026-11-30T12:11:54Z","msg":"Dropbear v2 final hardware: hw_final motors, evaluation tools, October policies, licences"}],"tags":[],"releases":[],"old_licences":[],"img":"img/dropbear-wbc.jpg","stars":2,"lang":"Python"},"dropbear_motions":{"name":"dropbear_motions","domain":"learning","line":"Dropbear's motion library and the tools that retarget human motion onto it.","status":"new","fork":false,"url":"https://github.com/Hyperspawn/dropbear_motions","created":"2026-11-30","files":36,"commits":[{"sha":"6c5f740","date":"2026-11-30T13:00:32Z","msg":"dropbear_motions: Dropbear's motion library, previews and catalogue"}],"tags":[],"releases":[],"old_licences":[],"img":"img/dropbear_motions.webp","stars":0,"lang":"Python"},"dropbear_testing":{"name":"dropbear_testing","domain":"learning","line":"Benchmarks for Dropbear policies and builds: pushes, terrain, loads, motion fidelity.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/dropbear_testing","created":"2025-05-28","files":10,"commits":[{"sha":"e24c580","date":"2026-11-30T14:38:16Z","msg":"Benchmarks as protocols, results per walker and per build, run_bench.py"},{"sha":"0803db1","date":"2026-11-30T13:32:19Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":[],"releases":[],"old_licences":["LICENSE-2025"],"img":"img/dropbear_testing.jpg","stars":0,"lang":"Python"},"dropbear_sim2real":{"name":"dropbear_sim2real","domain":"learning","line":"Dropbear's digital twin: motor models, calibration and every sim-to-real finding.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/dropbear_sim2real","created":"2025-05-28","files":5,"commits":[{"sha":"9c7fbd0","date":"2026-11-30T13:47:15Z","msg":"The digital twin: what it models, every known gap, what a sim result proves"},{"sha":"abdef23","date":"2026-11-30T13:32:15Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":[],"releases":[],"old_licences":["LICENSE-2025"],"img":null,"stars":0,"lang":null},"llm-control":{"name":"llm-control","domain":"learning","line":"Language to motion for Dropbear: type a sentence, the robot moves.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/llm-control","created":"2025-05-28","files":11,"commits":[{"sha":"0115237","date":"2026-11-30T13:44:21Z","msg":"Language to motion: ask.py, the live session, and the demo"}],"tags":[],"releases":[],"old_licences":["LICENSE-2025"],"img":"img/llm-control.webp","stars":0,"lang":"Python"},"dropbear_teleop":{"name":"dropbear_teleop","domain":"learning","line":"Full-body teleoperation of Dropbear from a Meta Quest.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/dropbear_teleop","created":"2025-05-28","files":105,"commits":[{"sha":"d979728","date":"2026-11-30T12:20:28Z","msg":"Neck, headset link and the new Quest page; licences and ecosystem links"}],"tags":[],"releases":[],"old_licences":[],"img":"img/dropbear_teleop.jpg","stars":0,"lang":"Python"},"dropbear-locomotion":{"name":"dropbear-locomotion","domain":"learning","line":"COM-guided Dropbear locomotion in Isaac Lab.","status":"licence","fork":true,"url":"https://github.com/Hyperspawn/dropbear-locomotion","created":"2026-08-14","files":92,"commits":[{"sha":"7c3988a","date":"2026-11-30T13:31:42Z","msg":"Licences: PolyForm Noncommercial (code) + CC BY-NC-SA 4.0 (everything else)"}],"tags":[],"releases":[],"old_licences":["LICENSE-2026"],"img":"img/dropbear-locomotion.jpg","stars":0,"lang":"Python"},"dropbear-research":{"name":"dropbear-research","domain":"learning","line":"Dropbear locomotion research: checkpoints, evaluation and reward design.","status":"forked","fork":true,"url":"https://github.com/Hyperspawn/dropbear-research","created":"2026-11-30","files":5377,"commits":[],"tags":[],"releases":[],"old_licences":[],"img":"img/dropbear-research.jpg","stars":0,"lang":"Python"},"dropbear_control":{"name":"dropbear_control","domain":"learning","line":"Dropbear's control stack: motor library, contracts, GR00T, Isaac Lab and Newton bridges.","status":"forked","fork":true,"url":"https://github.com/Hyperspawn/dropbear_control","created":"2026-11-30","files":1911,"commits":[],"tags":[],"releases":[],"old_licences":[],"img":"img/dropbear_control.jpg","stars":0,"lang":"Python"},"hyperspawn.github.io":{"name":"hyperspawn.github.io","domain":"front","line":"Every Dropbear repository on one interactive map: how they fit together and what changed.","status":"new","fork":false,"url":"https://github.com/Hyperspawn/hyperspawn.github.io","created":"2026-12-02","files":0,"commits":[],"tags":[],"releases":[],"old_licences":[],"img":"readme/map.png","stars":0,"lang":null},"dropbear_docs":{"name":"dropbear_docs","domain":"front","line":"The Dropbear build guide and lab notebook: every part, every step, every version.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/dropbear_docs","created":"2025-05-28","files":229,"commits":[{"sha":"d89b752","date":"2026-11-30T13:28:06Z","msg":"The build guide, generated from the v2 CAD: 90 steps, every part"}],"tags":["v2"],"releases":[],"old_licences":["LICENSE-2025"],"img":"img/dropbear_docs.jpg","stars":0,"lang":null},"Dropbear":{"name":"Dropbear","domain":"front","line":"An open, 3D-printed humanoid robot, from CAD to trained policies.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/Dropbear","created":"2023-09-26","files":16104,"commits":[{"sha":"150a3da","date":"2026-11-30T14:39:52Z","msg":"dropbear.repos: add dropbear_blender"},{"sha":"ee1f66c","date":"2026-11-30T13:06:44Z","msg":"Dropbear v2: version history, roadmap, ecosystem and licences"}],"tags":["v2"],"releases":[{"tag":"v2","name":"Dropbear v2: the final actuators","date":"2026-11-30T13:29:14Z","assets":["_dropbear_v2_parts.zip"]}],"old_licences":["LICENSE-2024"],"img":"img/Dropbear.jpg","stars":48,"lang":"Python"},".github":{"name":".github","domain":"front","line":"The Hyperspawn organisation profile and community defaults.","status":"work","fork":false,"url":"https://github.com/Hyperspawn/.github","created":"2023-03-19","files":16,"commits":[{"sha":"fe9163d","date":"2026-11-30T13:30:14Z","msg":"Org profile: Dropbear v2, the lab in numbers, every repository; community defaults"}],"tags":[],"releases":[],"old_licences":[],"img":null,"stars":0,"lang":null}},"hf":{"Hyperspawn/dropbear-cad":{"name":"Hyperspawn/dropbear-cad","short":"dropbear-cad","kind":"dataset","files":14,"bytes":735613364,"top":["data_manifest.json","sim","v1","v2"],"repo":"dropbear_hardware","line":"The v2 assembly as one GLB, the v1 USD and FBX, and the newer Isaac USD used by dropbear_rl.","url":"https://huggingface.co/datasets/Hyperspawn/dropbear-cad"},"Hyperspawn/dropbear-cad-data":{"name":"Hyperspawn/dropbear-cad-data","short":"dropbear-cad-data","kind":"dataset","files":401,"bytes":797088045,"top":["data","data_manifest.json","out"],"repo":"dropbear_cad","line":"The CAD pipeline's inputs and outputs: frames, meshes, fitted brackets, reports.","url":"https://huggingface.co/datasets/Hyperspawn/dropbear-cad-data"},"Hyperspawn/dropbear-carapace-data":{"name":"Hyperspawn/dropbear-carapace-data","short":"dropbear-carapace-data","kind":"dataset","files":148,"bytes":2720538946,"top":["data_manifest.json","print","scenes","versions"],"repo":"dropbear_carapace","line":"Print files for Mk.16, the Mk.9 scenes and the teaser.","url":"https://huggingface.co/datasets/Hyperspawn/dropbear-carapace-data"},"Hyperspawn/dropbear-3d":{"name":"Hyperspawn/dropbear-3d","short":"dropbear-3d","kind":"dataset","files":26,"bytes":10838670361,"top":["chest_inset_study","data_manifest.json","models","scenes","teaser"],"repo":"dropbear_blender","line":"The rigged model with hands, every earlier rig, the unrigged model, scenes and the teaser project.","url":"https://huggingface.co/datasets/Hyperspawn/dropbear-3d"},"Hyperspawn/dropbear-motions":{"name":"Hyperspawn/dropbear-motions","short":"dropbear-motions","kind":"dataset","files":609,"bytes":233531233,"top":["clips.csv","data_manifest.json","motions_cyclic","motions_gen","motions_v6ts"],"repo":"dropbear_motions","line":"138 motion clips on Dropbear's own body, with a catalogue.","url":"https://huggingface.co/datasets/Hyperspawn/dropbear-motions"},"Hyperspawn/dropbear-wbc":{"name":"Hyperspawn/dropbear-wbc","short":"dropbear-wbc","kind":"model","files":755,"bytes":889765960,"top":["assets_manifest.json","datasets","media","motions","policies","robot"],"repo":"dropbear-wbc","line":"Trained policies (September and October), robot assets, motions and videos.","url":"https://huggingface.co/Hyperspawn/dropbear-wbc"}},"domains":{"front":{"name":"Dropbear","blurb":"Start here: the robot, its versions, the build guide, this map and the org profile.","var":"--d-front"},"hardware":{"name":"Hardware","blurb":"CAD, printed parts, BOM, electronics and firmware.","var":"--d-hardware"},"actuators":{"name":"Actuators","blurb":"The motors: drivers, which motor goes where, the test bench.","var":"--d-actuators"},"sim":{"name":"Simulation","blurb":"Robot models for MuJoCo, URDF tools, RViz, Gazebo, ROS 2 and Isaac.","var":"--d-sim"},"learning":{"name":"Learning and control","blurb":"Training, motions, policies, benchmarks, teleop and the twin.","var":"--d-learning"},"media":{"name":"Media and lab","blurb":"3D model, renders, press kit and lab equipment.","var":"--d-media"},"spare":{"name":"Empty placeholders","blurb":"Created in 2025 and not filled yet.","var":"--d-spare"}},"edges":[{"a":"dropbear_actuators","b":"dropbear_cad","kind":"feeds","label":"the motor for each joint"},{"a":"dropbear_actuators","b":"dropbear_bom","kind":"feeds","label":"the motors to buy"},{"a":"dropbear_cad","b":"dropbear_hardware","kind":"feeds","label":"the v2 assembly"},{"a":"dropbear_cad","b":"dropbear_printables","kind":"feeds","label":"the parts v2 changed"},{"a":"dropbear_cad","b":"dropbear_docs","kind":"feeds","label":"the build guide, generated"},{"a":"dropbear_hardware","b":"dropbear_carapace","kind":"feeds","label":"the frame the panels sit on"},{"a":"dropbear_hardware","b":"dropbear_mjcf","kind":"feeds","label":"the robot model, per version"},{"a":"dropbear_hardware","b":"dropbear_urdf","kind":"feeds","label":"the robot model, per version"},{"a":"dropbear_electronics","b":"dropbear_firmware","kind":"feeds","label":"the CAN buses and motor IDs"},{"a":"myactuator-can","b":"dropbear_firmware","kind":"feeds","label":"the motor protocol"},{"a":"actuator-testbench","b":"dropbear_sim2real","kind":"feeds","label":"measured motor models"},{"a":"dropbear_urdf","b":"dropbear_rviz","kind":"feeds","label":"the URDF"},{"a":"dropbear_urdf","b":"dropbear_gazebo","kind":"feeds","label":"the URDF"},{"a":"dropbear_urdf","b":"dropbear_ros","kind":"feeds","label":"the URDF"},{"a":"dropbear_motions","b":"dropbear-wbc","kind":"feeds","label":"reference motions"},{"a":"dropbear-wbc","b":"dropbear_testing","kind":"feeds","label":"the engine the benchmarks run on"},{"a":"dropbear-wbc","b":"llm-control","kind":"feeds","label":"the tracking policy"},{"a":"dropbear-wbc","b":"dropbear_sim2real","kind":"feeds","label":"the twin it documents"},{"a":"dropbear_carapace","b":"dropbear_blender","kind":"feeds","label":"scenes to render"},{"a":"dropbear_carapace","b":"dropbear_media","kind":"feeds","label":"renders"},{"a":"dropbear_blender","b":"dropbear_media","kind":"feeds","label":"renders and clips"},{"a":"Dropbear","b":"dropbear_hardware","kind":"hub","label":"clones it with dropbear.repos"},{"a":"Dropbear","b":"myactuator-can","kind":"hub","label":"clones it with dropbear.repos"},{"a":"Dropbear","b":"dropbear_sim","kind":"hub","label":"clones it with dropbear.repos"},{"a":"Dropbear","b":"dropbear-wbc","kind":"hub","label":"clones it with dropbear.repos"},{"a":"Dropbear","b":"dropbear_media","kind":"hub","label":"clones it with dropbear.repos"},{"a":"dropbear_sim","b":"dropbear_mjcf","kind":"hub","label":"submodule"},{"a":"dropbear_sim","b":"dropbear_urdf","kind":"hub","label":"submodule"},{"a":"dropbear_sim","b":"dropbear_rviz","kind":"hub","label":"submodule"},{"a":"dropbear_sim","b":"dropbear_gazebo","kind":"hub","label":"submodule"},{"a":"dropbear_sim","b":"dropbear_ros","kind":"hub","label":"submodule"},{"a":"dropbear_sim","b":"hyperspawn_isaacstack","kind":"hub","label":"submodule"},{"a":"dropbear_hardware","b":"Hyperspawn/dropbear-cad","kind":"hf","label":"fetch_data.py"},{"a":"dropbear_rl","b":"Hyperspawn/dropbear-cad","kind":"hf","label":"the newer Isaac USD"},{"a":"dropbear_cad","b":"Hyperspawn/dropbear-cad-data","kind":"hf","label":"fetch_data.py"},{"a":"dropbear_carapace","b":"Hyperspawn/dropbear-carapace-data","kind":"hf","label":"fetch_data.py"},{"a":"dropbear_blender","b":"Hyperspawn/dropbear-3d","kind":"hf","label":"fetch_data.py"},{"a":"dropbear_motions","b":"Hyperspawn/dropbear-motions","kind":"hf","label":"fetch_data.py"},{"a":"dropbear-wbc","b":"Hyperspawn/dropbear-wbc","kind":"hf","label":"the assets manifest"}],"tours":[{"id":"build","name":"Build it","line":"From choosing motors to a step-by-step build guide.","steps":[{"id":"dropbear_actuators","text":"Start with the motors. Dropbear v2 has 22: 10 X8-120, 4 X10-200, 4 X6-60, and the 4 X8 Pros it already had. This repository says which motor goes in which joint, from datasheets and the torque each joint needed in recorded motions."},{"id":"dropbear_cad","text":"The new motors are fitted into the CAD: brackets re-made around each one, strength checked with FEA (the ankle cranks must be aluminium), range of motion checked. Out comes the v2 assembly, 649 parts in one GLB."},{"id":"dropbear_hardware","text":"The master CAD. v2 sits in front; v1, the 2025 Fusion design it grew from, sits behind it. Heavy files come from Hugging Face with one command."},{"id":"dropbear_printables","text":"What to make: v2 changed 56 printed parts, moved 8 to machined 7075 aluminium and re-machines 16 existing aluminium parts."},{"id":"dropbear_bom","text":"What it costs, per version. The v2 list comes to $12,006 at public prices, most of it the 18 new motors."},{"id":"dropbear_electronics","text":"Power and wiring for v2: a 48 V bus, a 13S battery, four CAN buses at 1 Mbit/s and every motor's ID. No schematic or PCB exists yet; the requirements are written down."},{"id":"dropbear_docs","text":"The build guide, generated from the v2 CAD: 90 steps, each part shown where it goes in the assembly."}],"paths":["M266.0,217.0 C292.0,217.0 274.0,217.0 300.0,217.0","M550.0,217.0 C569.0,217.0 569.0,175.0 550.0,175.0","M550.0,175.0 C574.0,175.0 574.0,259.0 550.0,259.0","M550.0,259.0 C569.0,259.0 569.0,301.0 550.0,301.0","M550.0,301.0 C569.0,301.0 569.0,343.0 550.0,343.0","M524.0,84.0 V91.0 Q524.0,98.0 531.0,98.0 H554.0 Q561.0,98.0 561.0,105.0 V336.0 Q561.0,343.0 554.0,343.0 H550.0"],"step_ids":["dropbear_actuators","dropbear_cad","dropbear_hardware","dropbear_printables","dropbear_bom","dropbear_electronics","dropbear_docs"]},{"id":"sim","name":"Simulate and train it","line":"From the CAD to a walking policy, and what a sim result proves.","steps":[{"id":"dropbear_hardware","text":"Every simulation starts from the CAD."},{"id":"dropbear_mjcf","text":"MuJoCo models of v1, v1.1 and v2. The robot's 27 closed loops are collapsed into 22 joints so any simulator can load it; each version carries its own motors."},{"id":"dropbear_urdf","text":"The same three models as URDF, for the tools that take URDF: RViz, Gazebo and ROS 2."},{"id":"dropbear_sim","text":"The simulation hub: every simulation repository as a submodule, and a table to pick your simulator."},{"id":"dropbear_motions","text":"138 clips, 14 minutes of motion on Dropbear's own body: walking, turning, squats, lunges, kicks, jumps, dances and push recoveries."},{"id":"dropbear-wbc","text":"Whole-body control. The full closed-loop robot in Isaac Lab with datasheet motors, trained to walk and to track motions. The policies are on Hugging Face."},{"id":"dropbear_testing","text":"Every policy is benchmarked: shoves from 8 directions, 6 terrains, motor heat and torque limits, and whether the robot really did the motion. The default walker survives 0.8 m/s from its weakest side, in simulation."},{"id":"dropbear_sim2real","text":"What a simulation result does and does not prove: how the twin is built and every known place it differs from the real robot."}],"paths":["M550.0,175.0 C576.0,175.0 558.0,217.0 584.0,217.0","M834.0,217.0 C853.0,217.0 853.0,259.0 834.0,259.0","M834.0,175.0 C858.0,175.0 858.0,259.0 834.0,259.0","M834.0,175.0 C860.0,175.0 842.0,217.0 868.0,217.0","M1118.0,217.0 C1137.0,217.0 1137.0,175.0 1118.0,175.0","M1118.0,175.0 C1142.0,175.0 1142.0,259.0 1118.0,259.0","M1118.0,259.0 C1137.0,259.0 1137.0,301.0 1118.0,301.0"],"step_ids":["dropbear_hardware","dropbear_mjcf","dropbear_urdf","dropbear_sim","dropbear_motions","dropbear-wbc","dropbear_testing","dropbear_sim2real"]},{"id":"motors","name":"The motors","line":"From the box to a measured motor model.","steps":[{"id":"myactuator-can","text":"Drivers, diagnostics and the setup guide for the MyActuator motors, including the CEM series protocol and manuals."},{"id":"actuator-testbench","text":"Every motor goes over the bench before it goes into the robot: incoming checks, twin measurements, CAN health and a dyno plan."},{"id":"dropbear_firmware","text":"One ESP32 node per limb runs real-time motor control over CAN."},{"id":"dropbear_sim2real","text":"Bench measurements replace the datasheet motor model in the digital twin."}],"paths":["M266.0,175.0 C290.0,175.0 290.0,259.0 266.0,259.0","M266.0,259.0 C292.0,259.0 274.0,385.0 300.0,385.0","M550.0,385.0 C709.0,385.0 709.0,301.0 868.0,301.0"],"step_ids":["myactuator-can","actuator-testbench","dropbear_firmware","dropbear_sim2real"]},{"id":"look","name":"See it and film it","line":"Body panels, the 3D model, the press kit and the lab.","steps":[{"id":"dropbear_carapace","text":"Body panels generated on the frame: 38 printable shells in four design languages (GHOST, FORGE, EXO, APEX). The git history is the 16 versions, Mk.1 to Mk.16."},{"id":"dropbear_blender","text":"The rigged 3D model with hands, every earlier rig and the scenes, 10 GB on Hugging Face, plus scripts that check whether an animation is physically possible for the real robot."},{"id":"dropbear_media","text":"The press kit: logos, renders, a lab photo, a video index and the brand notes."},{"id":"llm-control","text":"Type a sentence and the robot moves: language picks a motion and a policy trained on the motor twin performs it. In simulation."},{"id":"dropbear_crane","text":"Next for the real robot: a 200 kg rolling gantry that hangs Dropbear at chest height while it learns to stand. Designed and checked, not built."}],"paths":["M300.0,427.0 C274.0,427.0 292.0,409.0 266.0,409.0","M266.0,409.0 C285.0,409.0 285.0,367.0 266.0,367.0","M266.0,367.0 C567.0,367.0 567.0,343.0 868.0,343.0","M868.0,343.0 C567.0,343.0 567.0,451.0 266.0,451.0"],"step_ids":["dropbear_carapace","dropbear_blender","dropbear_media","llm-control","dropbear_crane"]}],"status":{"new":"New","work":"Work pushed","licence":"Licence update","forked":"Forked in","unchanged":"Unchanged","empty":"Empty"}}</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const svg = document.querySelector(".map");
+  const panel = document.getElementById("panel");
+  const nodes = new Map([...svg.querySelectorAll(".node")].map(g => [g.dataset.id, g]));
+  const edges = [...svg.querySelectorAll(".edge")];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const domOf = id => D.repos[id] ? D.repos[id].domain : "hf";
+  const varOf = id => D.repos[id] ? D.domains[D.repos[id].domain].var : "--d-hf";
+  const fmtSize = b => b >= 1e9 ? (b / 1e9).toFixed(2) + " GB" : Math.round(b / 1e6) + " MB";
+  const narrow = () => window.matchMedia("(max-width: 1100px)").matches;
+  let selected = null, tour = null;
+
+  /* ---------- focus on the map ---------- */
+  function focus(id) {
+    if (tour) return;
+    svg.classList.toggle("focusing", !!id);
+    nodes.forEach(g => g.classList.remove("on", "nb"));
+    edges.forEach(e => e.classList.remove("on"));
+    if (!id) return;
+    nodes.get(id)?.classList.add("on");
+    edges.forEach(e => {
+      if (e.dataset.a === id || e.dataset.b === id) {
+        e.classList.add("on");
+        nodes.get(e.dataset.a === id ? e.dataset.b : e.dataset.a)?.classList.add("nb");
+      }
+    });
+  }
+  function focusArea(dom) {
+    if (tour) return;
+    svg.classList.add("focusing");
+    nodes.forEach((g, id) => { g.classList.toggle("on", domOf(id) === dom); g.classList.remove("nb"); });
+    edges.forEach(e => e.classList.toggle("on", domOf(e.dataset.a) === dom || domOf(e.dataset.b) === dom));
+  }
+
+  /* ---------- side panel ---------- */
+  function linkBtn(id, label, dir) {
+    const name = id.includes("/") ? id.split("/")[1] : id;
+    return `<button class="lk" type="button" data-go="${esc(id)}" style="--dc:var(${varOf(id)})"><span class="arrow">${dir}</span><b>${esc(name)}</b><small>${esc(label)}</small></button>`;
+  }
+  function overview() {
+    selected = null;
+    const counts = {};
+    Object.values(D.repos).forEach(r => { counts[r.domain] = counts[r.domain] || { n: 0, c: 0 }; counts[r.domain].n++; counts[r.domain].c += r.commits.length; });
+    const areas = Object.entries(D.domains).map(([k, d]) =>
+      `<button class="area" type="button" data-area="${k}" style="--dc:var(${d.var})"><i></i><b>${esc(d.name)}</b><em>${counts[k]?.n || 0} repos · ${counts[k]?.c || 0} commits</em><small>${esc(d.blurb)}</small></button>`).join("");
+    panel.innerHTML = `<span class="stamp">How to read the map</span>
+      <p style="color:var(--fg)">Start with <b>Dropbear</b> at the top: it is the front door and clones everything else. Each coloured area below it is one part of the work. Hover an area here to light it up on the map.</p>
+      <div class="areas">${areas}</div>
+      <p style="margin-top:14px">The grey shelf at the bottom is Hugging Face, where the large files live. A dashed line shows which repository fetches them.</p>`;
+  }
+  function showRepo(id) {
+    const r = D.repos[id];
+    if (!r) return showHF(id);
+    const dom = D.domains[r.domain];
+    const ins = D.edges.filter(e => e.b === id && e.kind !== "hub");
+    const outs = D.edges.filter(e => e.a === id && e.kind !== "hub");
+    const hubIn = D.edges.filter(e => e.b === id && e.kind === "hub");
+    const hubOut = D.edges.filter(e => e.a === id && e.kind === "hub");
+    const tags = r.tags.length ? (r.tags.some(t => t.startsWith("mk")) ? `Mk.1-${r.tags.filter(t => t.startsWith("mk")).length}` : r.tags.join(", ")) : "none";
+    let h = `<button class="back" type="button" data-overview>← Overview</button>`;
+    if (r.img) h += `<img class="pimg" src="${esc(r.img)}" alt="${esc(r.name)}">`;
+    h += `<div class="row"><span class="stamp" style="--sc:var(${dom.var})">${esc(dom.name)}</span><span class="stamp" style="--sc:var(--faint)">${esc(D.status[r.status])}</span>${r.fork ? '<span class="stamp" style="--sc:var(--faint)">fork</span>' : ""}</div>`;
+    h += `<div class="row"><h3>${esc(r.name)}</h3><a class="ghlink" href="${esc(r.url)}">Open on GitHub ↗</a></div><p>${esc(r.line)}</p>`;
+    h += `<div class="facts"><div><b>${r.files.toLocaleString("en")}</b><span>files</span></div><div><b>${r.commits.length}</b><span>commits pushed</span></div><div><b>${esc(tags)}</b><span>tags</span></div></div>`;
+    if (ins.length || hubIn.length) h += `<div class="ph">Uses</div><div class="links">${ins.map(e => linkBtn(e.a, e.label, "←")).join("")}${hubIn.map(e => linkBtn(e.a, e.label, "←")).join("")}</div>`;
+    if (outs.length) h += `<div class="ph">${outs.some(e => e.kind === "hf") && outs.every(e => e.kind === "hf") ? "Heavy files" : "Feeds"}</div><div class="links">${outs.map(e => linkBtn(e.b, e.kind === "hf" ? `on Hugging Face, ${fmtSize(D.hf[e.b].bytes)}` : e.label, "→")).join("")}</div>`;
+    if (hubOut.length) h += `<div class="ph">Links to</div><div class="links">${hubOut.map(e => linkBtn(e.b, e.label, "→")).join("")}</div>`;
+    if (r.commits.length) h += `<div class="ph">Pushed in this release</div><ol class="cm">${r.commits.slice(0, 8).map(c => `<li><time>${c.date.slice(5, 10).replace("-", "/")}</time><span>${esc(c.msg)}</span></li>`).join("")}</ol>`;
+    else h += `<div class="ph">Pushed in this release</div><p>Nothing. ${r.status === "empty" ? "The repository holds only a README." : r.status === "forked" ? "Forked into the org as it was." : "Left as it was."}</p>`;
+    if (r.old_licences.length) h += `<p style="font-size:13px;margin-top:14px">Files from before 30 Nov 2026 keep their earlier terms: ${r.old_licences.map(esc).join(", ")}.</p>`;
+    panel.innerHTML = h;
+  }
+  function showHF(id) {
+    const v = D.hf[id];
+    let h = `<button class="back" type="button" data-overview>← Overview</button>`;
+    h += `<div class="row"><span class="stamp" style="--sc:var(--d-hf)">Hugging Face ${esc(v.kind)}</span></div>`;
+    h += `<div class="row"><h3>${esc(v.short)}</h3><a class="ghlink" href="${esc(v.url)}">Open on Hugging Face ↗</a></div><p>${esc(v.line)}</p>`;
+    h += `<div class="facts"><div><b>${fmtSize(v.bytes)}</b><span>size</span></div><div><b>${v.files.toLocaleString("en")}</b><span>files</span></div><div><b>public</b><span>access</span></div></div>`;
+    h += `<div class="ph">Fetched by</div><div class="links">${D.edges.filter(e => e.b === id).map(e => linkBtn(e.a, e.label, "←")).join("")}</div>`;
+    h += `<div class="ph">Top-level folders</div><p>${v.top.map(t => `<code>${esc(t)}</code>`).join(" · ")}</p>`;
+    panel.innerHTML = h;
+  }
+  function select(id, scroll) {
+    if (tour) endTour();
+    selected = id;
+    focus(id);
+    showRepo(id);
+    if (scroll && narrow()) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* ---------- walk-throughs ---------- */
+  const tp = svg.querySelector(".tourpaths");
+  function startTour(tid) {
+    const t = D.tours.find(x => x.id === tid);
+    if (!t) return;
+    focus(null);
+    tour = { t, i: 0 };
+    document.querySelectorAll(".tourbtn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tour === tid)));
+    svg.classList.add("touring");
+    nodes.forEach(g => g.classList.remove("intour", "cur", "passed"));
+    svg.querySelectorAll(".stepno").forEach(s => s.textContent = "");
+    t.steps.forEach((s, k) => {
+      const g = nodes.get(s.id);
+      g.classList.add("intour");
+      const no = g.querySelector(".stepno");
+      no.textContent = no.textContent ? no.textContent + "," + (k + 1) : String(k + 1);
+    });
+    tp.innerHTML = t.paths.map(d => `<path class="tp later" d="${d}"/>`).join("");
+    step(0);
+    document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function step(i) {
+    const { t } = tour;
+    tour.i = i;
+    const s = t.steps[i];
+    t.steps.forEach((x, k) => { const g = nodes.get(x.id); g.classList.remove("cur", "passed"); });
+    t.steps.forEach((x, k) => { if (k < i) nodes.get(x.id).classList.add("passed"); });
+    nodes.get(s.id).classList.add("cur");
+    [...tp.children].forEach((p, k) => p.setAttribute("class", "tp " + (k < i - 1 ? "done" : k === i - 1 ? "" : "later")));
+    const r = D.repos[s.id];
+    const dom = D.domains[r.domain];
+    panel.innerHTML = `<div class="tourhead"><span class="stamp">${esc(t.name)}</span><span style="color:var(--faint);font-size:13px">${i + 1} of ${t.steps.length}</span></div>
+      <div class="prog">${t.steps.map((_, k) => `<span class="${k <= i ? "on" : ""}"></span>`).join("")}</div>
+      ${r.img ? `<img class="pimg" src="${esc(r.img)}" alt="${esc(r.name)}">` : ""}
+      <div class="row"><span class="stamp" style="--sc:var(${dom.var})">${esc(dom.name)}</span><a class="ghlink" href="${esc(r.url)}">Open on GitHub ↗</a></div>
+      <h3>${esc(r.name)}</h3>
+      <p class="tourtext">${esc(s.text)}</p>
+      <div class="tournav"><button class="btn" type="button" data-prev ${i === 0 ? "disabled" : ""}>Back</button>
+      <button class="btn primary" type="button" data-next>${i === t.steps.length - 1 ? "Finish" : "Next"}</button>
+      <button class="btn ghost" type="button" data-end>End tour</button></div>`;
+  }
+  function endTour() {
+    if (!tour) return;
+    tour = null;
+    svg.classList.remove("touring");
+    nodes.forEach(g => g.classList.remove("intour", "cur", "passed"));
+    tp.innerHTML = "";
+    document.querySelectorAll(".tourbtn").forEach(b => b.setAttribute("aria-pressed", "false"));
+  }
+
+  /* ---------- events ---------- */
+  nodes.forEach((g, id) => {
+    g.addEventListener("mouseenter", () => { if (!tour) focus(id); });
+    g.addEventListener("mouseleave", () => { if (!tour) focus(selected); });
+    g.addEventListener("click", () => { if (tour) { const k = tour.t.steps.findIndex(s => s.id === id); if (k >= 0) return step(k); } select(id, true); });
+    g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); g.dispatchEvent(new MouseEvent("click")); } });
+  });
+  panel.addEventListener("click", ev => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    if (b.dataset.go) select(b.dataset.go, false);
+    else if ("overview" in b.dataset) { focus(null); overview(); }
+    else if ("next" in b.dataset) { if (tour.i < tour.t.steps.length - 1) step(tour.i + 1); else { endTour(); overview(); } }
+    else if ("prev" in b.dataset) { if (tour.i > 0) step(tour.i - 1); }
+    else if ("end" in b.dataset) { endTour(); overview(); }
+    else if (b.dataset.area) focusArea(b.dataset.area);
+  });
+  panel.addEventListener("mouseover", ev => { const a = ev.target.closest("[data-area]"); if (a && !selected && !tour) focusArea(a.dataset.area); });
+  panel.addEventListener("mouseleave", () => { if (!selected && !tour) focus(null); });
+  document.querySelectorAll(".tourbtn").forEach(b => b.addEventListener("click", () => startTour(b.dataset.tour)));
+  document.addEventListener("keydown", ev => {
+    if (!tour) { if (ev.key === "Escape" && selected) { focus(null); overview(); } return; }
+    if (ev.key === "ArrowRight" && tour.i < tour.t.steps.length - 1) step(tour.i + 1);
+    else if (ev.key === "ArrowLeft" && tour.i > 0) step(tour.i - 1);
+    else if (ev.key === "Escape") { endTour(); overview(); }
+  });
+
+  /* changelog filters */
+  let fArea = "all";
+  const hide = document.getElementById("hidelic");
+  function applyFilter() {
+    let shown = 0;
+    document.querySelectorAll(".logrepo").forEach(el => {
+      const ok = (fArea === "all" || el.dataset.domain === fArea) && !(hide.checked && el.dataset.status === "licence");
+      el.hidden = !ok; shown += ok;
+    });
+    document.getElementById("logempty").hidden = shown > 0;
+  }
+  document.querySelectorAll(".fchip").forEach(c => c.addEventListener("click", () => {
+    fArea = c.dataset.f;
+    document.querySelectorAll(".fchip").forEach(x => x.setAttribute("aria-pressed", String(x === c)));
+    applyFilter();
+  }));
+  hide.addEventListener("change", applyFilter);
+  document.querySelectorAll(".loghead").forEach(b => b.addEventListener("click", () => {
+    select(b.dataset.id, false);
+    document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+
+  /* tooltip on the Hugging Face bars */
+  const tip = document.getElementById("tip");
+  document.querySelectorAll("[data-tip]").forEach(el => {
+    el.addEventListener("mousemove", ev => {
+      tip.textContent = el.dataset.tip; tip.hidden = false;
+      const w = tip.offsetWidth;
+      tip.style.left = Math.min(ev.clientX + 14, window.innerWidth - w - 12) + "px";
+      tip.style.top = (ev.clientY + 16) + "px";
+    });
+    el.addEventListener("mouseleave", () => { tip.hidden = true; });
+  });
+
+  overview();
+})();
+</script>
+
+</html>
