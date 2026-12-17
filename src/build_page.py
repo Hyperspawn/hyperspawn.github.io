@@ -101,7 +101,7 @@ EDGES = [
 ] + [("Dropbear", h, "hub", "clones it with dropbear.repos") for h in
      ("dropbear_hardware", "myactuator-can", "dropbear_sim", "dropbear-wbc", "dropbear_media")] + [
     ("dropbear_sim", s, "hub", "submodule") for s in
-    ("dropbear_mjcf", "dropbear_urdf", "dropbear_rviz", "dropbear_gazebo", "dropbear_ros", "hyperspawn_isaacstack")] + [
+    ("dropbear_mjcf", "dropbear_urdf", "dropbear_rviz", "dropbear_gazebo", "dropbear_isaac", "dropbear_rl")] + [
     ("dropbear_hardware", "Hyperspawn/dropbear-cad", "hf", "fetch_data.py"),
     ("dropbear_rl", "Hyperspawn/dropbear-cad", "hf", "the newer Isaac USD"),
     ("dropbear_cad", "Hyperspawn/dropbear-cad-data", "hf", "fetch_data.py"),
@@ -201,7 +201,7 @@ CARD_LINE = {
     "dropbear_sim2real": "The digital twin and every sim-to-real finding.",
     "llm-control": "Type a sentence and the robot moves. In simulation.",
     "dropbear_teleop": "Full-body teleoperation from a Meta Quest.",
-    "dropbear-locomotion": "COM-guided walking in Isaac Lab, with checkpoints.",
+    "dropbear-locomotion": "The first walker (v0.1, v0.2). Walking is in dropbear-wbc now.",
     "dropbear-research": "Locomotion research: checkpoints and rewards.",
     "dropbear_control": "Control stack: motor library, GR00T and Isaac bridges.",
     "dropbear_media": "The press kit: renders, logos and films.",
